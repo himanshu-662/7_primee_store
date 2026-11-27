@@ -36,6 +36,9 @@ import { CompareModal } from './components/CompareModal';
 import { RecentlyViewed } from './components/RecentlyViewed';
 import { BundleBuilder } from './components/BundleBuilder';
 import { OrdersModal } from './components/OrdersModal';
+import { AiAssistantWidget } from './components/AiAssistantWidget';
+import { CompatibilityModal } from './components/CompatibilityModal';
+import { AdminDashboardModal } from './components/AdminDashboardModal';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating';
 
@@ -70,6 +73,8 @@ export function App() {
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [isOrdersOpen, setIsOrdersOpen] = useState(false);
+  const [isCompatOpen, setIsCompatOpen] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isCmdOpen, setIsCmdOpen] = useState(false);
   const [legalPage, setLegalPage] = useState<LegalPageId | null>(null);
 
@@ -413,6 +418,14 @@ export function App() {
             </div>
 
             <div className="ref-toolbar-controls">
+              <button
+                type="button"
+                className="btn-glass"
+                style={{ height: 36, fontSize: 12 }}
+                onClick={() => setIsCompatOpen(true)}
+              >
+                Device Fit Finder
+              </button>
               <Dropdown
                 prefix="Device"
                 value={device}
@@ -557,6 +570,9 @@ export function App() {
                 <button type="button" className="footer-link-btn" onClick={() => setLegalPage('cookies')}>
                   Cookie Policy
                 </button>
+                <button type="button" className="footer-link-btn" onClick={() => setIsAdminOpen(true)}>
+                  Store Admin
+                </button>
                 <span style={{ marginTop: 4 }}>support@7primee.store</span>
               </div>
             </div>
@@ -662,6 +678,29 @@ export function App() {
         isOpen={isCmdOpen}
         onClose={() => setIsCmdOpen(false)}
         onSelectProduct={openQuickView}
+      />
+
+      <CompatibilityModal
+        isOpen={isCompatOpen}
+        onClose={() => setIsCompatOpen(false)}
+        onAddToCart={(p, sw, dev) => handleAddToCart(p, sw, dev)}
+        onApplyDeviceFilter={setDevice}
+      />
+
+      <AdminDashboardModal
+        isOpen={isAdminOpen}
+        orders={orders}
+        onUpdateOrderStatus={(orderId, status) =>
+          setOrders((prev) =>
+            prev.map((o) => (o.id === orderId ? { ...o, status } : o))
+          )
+        }
+        onClose={() => setIsAdminOpen(false)}
+      />
+
+      <AiAssistantWidget
+        onAddToCart={(p, sw) => handleAddToCart(p, sw)}
+        onQuickView={openQuickView}
       />
 
       <AnimatePresence>
