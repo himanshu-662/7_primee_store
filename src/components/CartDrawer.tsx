@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, ShoppingBag, Trash2, X } from 'lucide-react';
 import type { Product, Swatch } from '../data/products';
+import type { OrderRecord } from '../types/store';
 import { ProductIllustration } from './ProductIllustration';
 import { ShimmerButton } from './ShimmerButton';
 
@@ -20,6 +21,7 @@ interface Props {
   onUpdateQty: (key: string, delta: number) => void;
   onRemove: (key: string) => void;
   onClearCart: () => void;
+  onOrderPlaced: (order: OrderRecord) => void;
 }
 
 const FREE_SHIPPING_THRESHOLD = 50;
@@ -31,6 +33,7 @@ export const CartDrawer: React.FC<Props> = ({
   onUpdateQty,
   onRemove,
   onClearCart,
+  onOrderPlaced,
 }) => {
   const [promoInput, setPromoInput] = useState('');
   const [promoApplied, setPromoApplied] = useState(false);
@@ -61,7 +64,28 @@ export const CartDrawer: React.FC<Props> = ({
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
     const randomNum = Math.floor(100000 + Math.random() * 900000);
-    setOrderId(`7P-${randomNum}`);
+    const id = `7P-${randomNum}`;
+    setOrderId(id);
+    onOrderPlaced({
+      id,
+      createdAt: new Date().toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }),
+      customerName: customerName || 'Guest',
+      customerEmail: customerEmail || 'you@example.com',
+      total,
+      status: 'Confirmed',
+      items: items.map((i) => ({
+        productId: i.product.id,
+        name: i.product.name,
+        swatchName: i.swatch.name,
+        device: i.device,
+        qty: i.qty,
+        price: i.product.price,
+      })),
+    });
     setCheckoutStep('confirmed');
     onClearCart();
   };

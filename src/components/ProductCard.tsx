@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Heart, ShoppingCart, Star } from 'lucide-react';
+import { GitCompareArrows, Heart, ShoppingCart, Star } from 'lucide-react';
 import type { Product, Swatch } from '../data/products';
 import { ProductIllustration } from './ProductIllustration';
 import { TiltCard } from './TiltCard';
@@ -9,7 +9,9 @@ interface Props {
   product: Product;
   index: number;
   isWishlisted: boolean;
+  isCompared?: boolean;
   onToggleWishlist: (id: string) => void;
+  onToggleCompare?: (id: string) => void;
   onQuickView: (product: Product, selectedSwatch: Swatch) => void;
   onAddToCart: (product: Product, selectedSwatch: Swatch) => void;
 }
@@ -18,7 +20,9 @@ export const ProductCard: React.FC<Props> = ({
   product,
   index,
   isWishlisted,
+  isCompared = false,
   onToggleWishlist,
+  onToggleCompare,
   onQuickView,
   onAddToCart,
 }) => {
@@ -68,6 +72,21 @@ export const ProductCard: React.FC<Props> = ({
         >
           <Heart size={15} fill={isWishlisted ? 'currentColor' : 'none'} />
         </button>
+
+        {onToggleCompare && (
+          <button
+            type="button"
+            className={`ref-compare-btn ${isCompared ? 'active' : ''}`}
+            aria-label={isCompared ? 'Remove from comparison' : 'Add to comparison'}
+            title="Compare specs"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleCompare(product.id);
+            }}
+          >
+            <GitCompareArrows size={13} />
+          </button>
+        )}
 
         <ProductIllustration type={product.visualType} accentHex={selectedSwatch.hex} />
       </div>

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   Flame,
+  GitCompareArrows,
   Heart,
   Search,
   ShoppingCart,
@@ -19,6 +20,8 @@ import {
   type Product,
   type Swatch,
 } from './data/products';
+import type { OrderRecord, ProductReview, RecentlyViewedEntry } from './types/store';
+import { useLocalStorage } from './hooks/useLocalStorage';
 import { ProductCard } from './components/ProductCard';
 import { ProductModal } from './components/ProductModal';
 import { CartDrawer, type CartItem } from './components/CartDrawer';
@@ -28,6 +31,11 @@ import { AnimatedTestimonials } from './components/AnimatedTestimonials';
 import { CommandSearchModal } from './components/CommandSearchModal';
 import { LegalModal, type LegalPageId } from './components/LegalModal';
 import { NewLaunchSlider } from './components/NewLaunchSlider';
+import { WishlistDrawer } from './components/WishlistDrawer';
+import { CompareModal } from './components/CompareModal';
+import { RecentlyViewed } from './components/RecentlyViewed';
+import { BundleBuilder } from './components/BundleBuilder';
+import { OrdersModal } from './components/OrdersModal';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating';
 
@@ -40,16 +48,51 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 
 export function App() {
   const [showAnnouncement, setShowAnnouncement] = useState(true);
-  const [category, setCategory] = useState<Category>('All');
-  const [device, setDevice] = useState<DeviceFilter>('All Devices');
+  const [category, setCategory] = useState<Category>(() => {
+    const param = new URLSearchParams(window.location.search).get('category');
+    return CATEGORIES.includes(param as Category) ? (param as Category) : 'All';
+  });
+  const [device, setDevice] = useState<DeviceFilter>(() => {
+    const param = new URLSearchParams(window.location.search).get('device');
+    return DEVICE_FILTERS.includes(param as DeviceFilter) ? (param as DeviceFilter) : 'All Devices';
+  });
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<SortOption>('featured');
-  const [wishlist, setWishlist] = useState<string[]>([]);
-  const [cart, setCart] = useState<CartItem[]>([]);
+
+  const [wishlist, setWishlist] = useLocalStorage<string[]>('7primee_wishlist', []);
+  const [cart, setCart] = useLocalStorage<CartItem[]>('7primee_cart', []);
+  const [orders, setOrders] = useLocalStorage<OrderRecord[]>('7primee_orders', []);
+  const [reviews, setReviews] = useLocalStorage<ProductReview[]>('7primee_reviews', []);
+  const [recentIds, setRecentIds] = useLocalStorage<string[]>('7primee_recent', []);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
+  const [isCompareOpen, setIsCompareOpen] = useState(false);
+  const [isOrdersOpen, setIsOrdersOpen] = useState(false);
   const [isCmdOpen, setIsCmdOpen] = useState(false);
   const [legalPage, setLegalPage] = useState<LegalPageId | null>(null);
-  const [modalTarget, setModalTarget] = useState<{ product: Product; swatch: Swatch } | null>(null);
+
+  const [modalTarget, setModalTarget] = useState<{ product: Product; swatch: Swatch } | null>(() => {
+    const prodId = new URLSearchParams(window.location.search).get('product');
+    const found = PRODUCTS.find((p) => p.id === prodId);
+    return found ? { product: found, swatch: found.swatches[0] } : null;
+  });
+
+  const [toast, setToast] = useState<string | null>(null);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  // Sync URL query params for shareable links
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (category !== 'All') params.set('category', category);
+    if (device !== 'All Devices') params.set('device', device);
+    if (modalTarget) params.set('product', modalTarget.product.id);
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, '', nextUrl);
+  }, [category, device, modalTarget]);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -61,17 +104,35 @@ export function App() {
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, []);
-  const [toast, setToast] = useState<string | null>(null);
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
     window.setTimeout(() => setToast(null), 2400);
   };
 
+  const openQuickView = (product: Product, swatch: Swatch) => {
+    setModalTarget({ product, swatch });
+    setRecentIds((prev) => [product.id, ...prev.filter((id) => id !== product.id)].slice(0, 4));
+  };
+
+  const recentEntries: RecentlyViewedEntry[] = useMemo(
+    () =>
+      recentIds
+        .map((id) => PRODUCTS.find((p) => p.id === id))
+        .filter((p): p is Product => Boolean(p))
+        .map((p) => ({ product: p, swatch: p.swatches[0] })),
+    [recentIds]
+  );
+
+  const compareProducts = useMemo(
+    () =>
+      compareIds
+        .map((id) => PRODUCTS.find((p) => p.id === id))
+        .filter((p): p is Product => Boolean(p)),
+    [compareIds]
+  );
+
   const bestDeals = useMemo(() => {
-    // Prioritize items with compareAtPrice or top sellers for the 4-card Best Deals row
     const deals = PRODUCTS.filter((p) => p.compareAtPrice || p.badge);
     return deals.slice(0, 4);
   }, []);
@@ -102,6 +163,17 @@ export function App() {
     );
   };
 
+  const handleToggleCompare = (id: string) => {
+    setCompareIds((prev) => {
+      if (prev.includes(id)) return prev.filter((item) => item !== id);
+      if (prev.length >= 3) {
+        showToast('You can compare up to 3 products at a time');
+        return prev;
+      }
+      return [...prev, id];
+    });
+  };
+
   const handleAddToCart = (
     product: Product,
     swatch: Swatch,
@@ -119,6 +191,25 @@ export function App() {
     showToast(`Added ${product.name} to cart`);
   };
 
+  const handleAddKit = (items: { product: Product; swatch: Swatch }[]) => {
+    setCart((prev) => {
+      const next = [...prev];
+      for (const { product, swatch } of items) {
+        const selectedDevice = product.devices[0];
+        const key = `${product.id}__${swatch.name}__${selectedDevice}`;
+        const existingIdx = next.findIndex((i) => i.key === key);
+        if (existingIdx >= 0) {
+          next[existingIdx] = { ...next[existingIdx], qty: next[existingIdx].qty + 1 };
+        } else {
+          next.push({ key, product, swatch, device: selectedDevice, qty: 1 });
+        }
+      }
+      return next;
+    });
+    setIsCartOpen(true);
+    showToast('Added 3-piece Carry Kit to cart');
+  };
+
   const handleUpdateQty = (key: string, delta: number) => {
     setCart((prev) =>
       prev
@@ -129,6 +220,20 @@ export function App() {
 
   const handleRemoveItem = (key: string) => {
     setCart((prev) => prev.filter((i) => i.key !== key));
+  };
+
+  const handleAddReview = (review: Omit<ProductReview, 'id' | 'createdAt'>) => {
+    const newRev: ProductReview = {
+      ...review,
+      id: `rev-${Date.now()}`,
+      createdAt: new Date().toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }),
+    };
+    setReviews((prev) => [newRev, ...prev]);
+    showToast('Review posted');
   };
 
   const totalCartQty = cart.reduce((sum, i) => sum + i.qty, 0);
@@ -163,11 +268,7 @@ export function App() {
           </a>
 
           <nav className="ref-nav" aria-label="Primary navigation">
-            <a
-              href="#top"
-              className="ref-nav-link active"
-              onClick={() => setCategory('All')}
-            >
+            <a href="#top" className="ref-nav-link active" onClick={() => setCategory('All')}>
               Home
             </a>
 
@@ -185,8 +286,8 @@ export function App() {
             <a href="#best-deals" className="ref-nav-link">
               Deals
             </a>
-            <a href="#about" className="ref-nav-link">
-              About
+            <a href="#kit-builder" className="ref-nav-link">
+              Kit Builder
             </a>
             <a href="#footer" className="ref-nav-link">
               Contact
@@ -222,23 +323,20 @@ export function App() {
             <button
               type="button"
               className="ref-icon-only"
-              onClick={() => showToast('Account sign-in is demo-only in this preview')}
-              aria-label="Account"
+              onClick={() => setIsOrdersOpen(true)}
+              aria-label="Your orders"
+              title="Your Orders"
             >
               <User size={18} />
+              {orders.length > 0 && <span className="ref-icon-badge">{orders.length}</span>}
             </button>
 
             <button
               type="button"
               className="ref-icon-only"
-              onClick={() =>
-                showToast(
-                  wishlist.length
-                    ? `${wishlist.length} item(s) saved in your wishlist`
-                    : 'Tap the heart on any item to save it'
-                )
-              }
-              aria-label="Wishlist"
+              onClick={() => setIsWishlistOpen(true)}
+              aria-label="Saved items"
+              title="Saved Items"
             >
               <Heart size={18} />
               {wishlist.length > 0 && <span className="ref-icon-badge">{wishlist.length}</span>}
@@ -249,6 +347,7 @@ export function App() {
               className="ref-icon-only"
               onClick={() => setIsCartOpen(true)}
               aria-label="Open cart"
+              title="Shopping Bag"
             >
               <ShoppingCart size={18} />
               {totalCartQty > 0 && <span className="ref-icon-badge">{totalCartQty}</span>}
@@ -261,10 +360,9 @@ export function App() {
         <BentoHero
           activeCategory={category}
           onSelectCategory={setCategory}
-          onQuickView={(p, sw) => setModalTarget({ product: p, swatch: sw })}
+          onQuickView={openQuickView}
         />
 
-        {/* Best Deals + MagLock Essentials Split (matching reference bottom grid) */}
         <section id="best-deals" className="container ref-deals-section">
           <div className="ref-deals-header">
             <div>
@@ -275,11 +373,7 @@ export function App() {
               <p>Grab the top-rated gear before stock runs out.</p>
             </div>
 
-            <a
-              href="#catalog"
-              className="ref-view-all"
-              onClick={() => setCategory('All')}
-            >
+            <a href="#catalog" className="ref-view-all" onClick={() => setCategory('All')}>
               <span>View All Deals</span>
               <ArrowRight size={15} />
             </a>
@@ -293,8 +387,10 @@ export function App() {
                   product={product}
                   index={index}
                   isWishlisted={wishlist.includes(product.id)}
+                  isCompared={compareIds.includes(product.id)}
                   onToggleWishlist={handleToggleWishlist}
-                  onQuickView={(p, sw) => setModalTarget({ product: p, swatch: sw })}
+                  onToggleCompare={handleToggleCompare}
+                  onQuickView={openQuickView}
                   onAddToCart={(p, sw) => handleAddToCart(p, sw)}
                 />
               ))}
@@ -302,12 +398,11 @@ export function App() {
 
             <NewLaunchSlider
               onExploreCategory={setCategory}
-              onQuickView={(p, sw) => setModalTarget({ product: p, swatch: sw })}
+              onQuickView={openQuickView}
             />
           </div>
         </section>
 
-        {/* Full Filterable Catalog */}
         <section id="catalog" className="container ref-catalog-section">
           <div className="ref-catalog-toolbar">
             <div>
@@ -360,8 +455,10 @@ export function App() {
                     product={product}
                     index={index}
                     isWishlisted={wishlist.includes(product.id)}
+                    isCompared={compareIds.includes(product.id)}
                     onToggleWishlist={handleToggleWishlist}
-                    onQuickView={(p, sw) => setModalTarget({ product: p, swatch: sw })}
+                    onToggleCompare={handleToggleCompare}
+                    onQuickView={openQuickView}
                     onAddToCart={(p, sw) => handleAddToCart(p, sw)}
                   />
                 ))}
@@ -370,9 +467,13 @@ export function App() {
           )}
         </section>
 
-        <AnimatedTestimonials
-          onQuickView={(p, sw) => setModalTarget({ product: p, swatch: sw })}
-        />
+        <div id="kit-builder">
+          <BundleBuilder onAddKit={handleAddKit} />
+        </div>
+
+        <RecentlyViewed items={recentEntries} onQuickView={openQuickView} />
+
+        <AnimatedTestimonials onQuickView={openQuickView} />
       </main>
 
       <footer id="footer" className="ref-footer">
@@ -468,10 +569,61 @@ export function App() {
         </div>
       </footer>
 
+      {/* Floating Compare Bar */}
+      <AnimatePresence>
+        {compareProducts.length > 0 && (
+          <motion.div
+            className="compare-bar"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <GitCompareArrows size={16} color="#A78BFA" />
+              <span style={{ fontSize: 13, fontWeight: 600 }}>
+                {compareProducts.length} selected to compare
+              </span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <button
+                type="button"
+                className="btn-glass"
+                style={{ height: 32, fontSize: 12 }}
+                onClick={() => setCompareIds([])}
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                className="ref-cta-btn"
+                style={{ height: 32, padding: '0 14px', fontSize: 12 }}
+                onClick={() => setIsCompareOpen(true)}
+              >
+                Compare Now
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <LegalModal
         activePage={legalPage}
         onSelectPage={setLegalPage}
         onClose={() => setLegalPage(null)}
+      />
+
+      <CompareModal
+        isOpen={isCompareOpen}
+        products={compareProducts}
+        onClose={() => setIsCompareOpen(false)}
+        onRemoveProduct={(id) => setCompareIds((prev) => prev.filter((item) => item !== id))}
+        onAddToCart={(p, sw) => handleAddToCart(p, sw)}
+      />
+
+      <OrdersModal
+        isOpen={isOrdersOpen}
+        orders={orders}
+        onClose={() => setIsOrdersOpen(false)}
       />
 
       <AnimatePresence>
@@ -479,11 +631,22 @@ export function App() {
           <ProductModal
             product={modalTarget.product}
             initialSwatch={modalTarget.swatch}
+            reviews={reviews}
+            onAddReview={handleAddReview}
             onClose={() => setModalTarget(null)}
             onAddToCart={(p, sw, dev, q) => handleAddToCart(p, sw, dev, q)}
           />
         )}
       </AnimatePresence>
+
+      <WishlistDrawer
+        isOpen={isWishlistOpen}
+        wishlistIds={wishlist}
+        onClose={() => setIsWishlistOpen(false)}
+        onRemove={handleToggleWishlist}
+        onMoveToCart={(p, sw) => handleAddToCart(p, sw)}
+        onQuickView={openQuickView}
+      />
 
       <CartDrawer
         isOpen={isCartOpen}
@@ -492,12 +655,13 @@ export function App() {
         onUpdateQty={handleUpdateQty}
         onRemove={handleRemoveItem}
         onClearCart={() => setCart([])}
+        onOrderPlaced={(order) => setOrders((prev) => [order, ...prev])}
       />
 
       <CommandSearchModal
         isOpen={isCmdOpen}
         onClose={() => setIsCmdOpen(false)}
-        onSelectProduct={(p, sw) => setModalTarget({ product: p, swatch: sw })}
+        onSelectProduct={openQuickView}
       />
 
       <AnimatePresence>

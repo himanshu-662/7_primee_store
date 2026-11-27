@@ -2,12 +2,15 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Star, X } from 'lucide-react';
 import type { Product, Swatch } from '../data/products';
+import type { ProductReview } from '../types/store';
 import { ProductIllustration } from './ProductIllustration';
 import { ShimmerButton } from './ShimmerButton';
 
 interface Props {
   product: Product;
   initialSwatch: Swatch;
+  reviews: ProductReview[];
+  onAddReview: (review: Omit<ProductReview, 'id' | 'createdAt'>) => void;
   onClose: () => void;
   onAddToCart: (product: Product, swatch: Swatch, device: string, qty: number) => void;
 }
@@ -15,12 +18,36 @@ interface Props {
 export const ProductModal: React.FC<Props> = ({
   product,
   initialSwatch,
+  reviews,
+  onAddReview,
   onClose,
   onAddToCart,
 }) => {
   const [swatch, setSwatch] = useState<Swatch>(initialSwatch);
   const [device, setDevice] = useState<string>(product.devices[0]);
   const [qty, setQty] = useState<number>(1);
+  const [tab, setTab] = useState<'specs' | 'reviews'>('specs');
+
+  const [author, setAuthor] = useState('');
+  const [comment, setComment] = useState('');
+  const [rating, setRating] = useState(5);
+
+  const productReviews = reviews.filter((r) => r.productId === product.id);
+
+  const handleSubmitReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!author.trim() || !comment.trim()) return;
+    onAddReview({
+      productId: product.id,
+      author: author.trim(),
+      device,
+      rating,
+      comment: comment.trim(),
+    });
+    setAuthor('');
+    setComment('');
+    setRating(5);
+  };
 
   return (
     <motion.div
@@ -60,12 +87,12 @@ export const ProductModal: React.FC<Props> = ({
           <div className="card-meta">
             <span>{product.category}</span>
             <span className="card-rating">
-              <Star size={13} fill="#FF5A2C" color="#FF5A2C" />
-              {product.rating.toFixed(1)} · {product.reviewCount} reviews
+              <Star size={13} fill="#FACC15" color="#FACC15" />
+              {product.rating.toFixed(1)} · {product.reviewCount + productReviews.length} reviews
             </span>
           </div>
 
-          <h2 style={{ margin: 0, fontSize: 24, letterSpacing: '-0.02em' }}>{product.name}</h2>
+          <h2 style={{ margin: 0, fontSize: 22, letterSpacing: '-0.02em' }}>{product.name}</h2>
 
           <div className="price-wrap">
             <span className="price" style={{ fontSize: 22 }}>${product.price}</span>
@@ -74,56 +101,136 @@ export const ProductModal: React.FC<Props> = ({
             )}
           </div>
 
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--ink-muted)' }}>
-            {product.description}
-          </p>
-
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>
-              Finish:{' '}
-              <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>{swatch.name}</span>
-            </div>
-            <div className="swatch-row">
-              {product.swatches.map((s) => (
-                <button
-                  key={s.name}
-                  type="button"
-                  className={`swatch-btn ${swatch.name === s.name ? 'active' : ''}`}
-                  style={{ backgroundColor: s.hex, width: 22, height: 22 }}
-                  onClick={() => setSwatch(s)}
-                  aria-label={`Select ${s.name}`}
-                />
-              ))}
-            </div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <button
+              type="button"
+              className={`mini-tab ${tab === 'specs' ? 'active' : ''}`}
+              onClick={() => setTab('specs')}
+            >
+              Details &amp; Specs
+            </button>
+            <button
+              type="button"
+              className={`mini-tab ${tab === 'reviews' ? 'active' : ''}`}
+              onClick={() => setTab('reviews')}
+            >
+              Reviews ({productReviews.length})
+            </button>
           </div>
 
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>Compatibility</div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {product.devices.map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  className={`mini-tab ${device === d ? 'active' : ''}`}
-                  onClick={() => setDevice(d)}
-                >
-                  {d}
-                </button>
-              ))}
-            </div>
-          </div>
+          {tab === 'specs' ? (
+            <>
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-muted)' }}>
+                {product.description}
+              </p>
 
-          <div className="specs-table">
-            {product.specs.map((spec) => (
-              <div key={spec.label} className="spec-row">
-                <span>{spec.label}</span>
-                <span>{spec.value}</span>
+              <div>
+                <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>
+                  Finish:{' '}
+                  <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>{swatch.name}</span>
+                </div>
+                <div className="swatch-row">
+                  {product.swatches.map((s) => (
+                    <button
+                      key={s.name}
+                      type="button"
+                      className={`swatch-btn ${swatch.name === s.name ? 'active' : ''}`}
+                      style={{ backgroundColor: s.hex, width: 20, height: 20 }}
+                      onClick={() => setSwatch(s)}
+                      aria-label={`Select ${s.name}`}
+                    />
+                  ))}
+                </div>
               </div>
-            ))}
-          </div>
 
-          <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
-            <div className="qty-controls" style={{ height: 46 }}>
+              <div>
+                <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>Compatibility</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {product.devices.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      className={`mini-tab ${device === d ? 'active' : ''}`}
+                      onClick={() => setDevice(d)}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="specs-table">
+                {product.specs.map((spec) => (
+                  <div key={spec.label} className="spec-row">
+                    <span>{spec.label}</span>
+                    <span>{spec.value}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="modal-reviews-panel">
+              {productReviews.length === 0 ? (
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-muted)' }}>
+                  No custom reviews yet for this item. Add yours below.
+                </p>
+              ) : (
+                <div className="modal-reviews-list">
+                  {productReviews.map((rev) => (
+                    <div key={rev.id} className="modal-review-item">
+                      <div className="modal-review-top">
+                        <strong>{rev.author}</strong>
+                        <span className="card-rating">
+                          <Star size={11} fill="#FACC15" color="#FACC15" />
+                          {rev.rating}.0
+                        </span>
+                      </div>
+                      <span style={{ fontSize: 11, color: 'var(--ink-muted)' }}>
+                        {rev.device} · {rev.createdAt}
+                      </span>
+                      <p style={{ margin: '4px 0 0', fontSize: 13 }}>{rev.comment}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <form className="modal-review-form" onSubmit={handleSubmitReview}>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input
+                    required
+                    className="dark-input"
+                    placeholder="Your name"
+                    value={author}
+                    onChange={(e) => setAuthor(e.target.value)}
+                  />
+                  <select
+                    className="dark-input"
+                    style={{ maxWidth: 100 }}
+                    value={rating}
+                    onChange={(e) => setRating(Number(e.target.value))}
+                    aria-label="Rating"
+                  >
+                    <option value={5}>5 Stars</option>
+                    <option value={4}>4 Stars</option>
+                    <option value={3}>3 Stars</option>
+                  </select>
+                </div>
+                <input
+                  required
+                  className="dark-input"
+                  placeholder="Share how it fits or performs..."
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                />
+                <button type="submit" className="btn-glass" style={{ width: '100%' }}>
+                  Submit Review
+                </button>
+              </form>
+            </div>
+          )}
+
+          <div style={{ display: 'flex', gap: 10, marginTop: 'auto', paddingTop: 6 }}>
+            <div className="qty-controls" style={{ height: 44 }}>
               <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))}>
                 -
               </button>
