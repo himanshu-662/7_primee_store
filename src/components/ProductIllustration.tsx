@@ -75,7 +75,7 @@ export const ProductIllustration: React.FC<Props> = ({
       }}
     >
       <img
-        src={src}
+        src={`${import.meta.env.BASE_URL}${src.replace(/^\//, '')}`}
         alt={alt}
         className="product-photo-img"
         loading="lazy"

@@ -89,7 +89,10 @@ export const AnimatedTestimonials: React.FC<Props> = ({ onQuickView }) => {
                     transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
                     onClick={() => onQuickView(item.product, item.product.swatches[0])}
                   >
-                    <img src={item.image} alt={item.product.name} />
+                    <img
+                      src={`${import.meta.env.BASE_URL}${item.image.replace(/^\//, '')}`}
+                      alt={item.product.name}
+                    />
                   </motion.div>
                 );
               })}
