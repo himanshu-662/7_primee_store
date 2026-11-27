@@ -1,0 +1,370 @@
+export type Category =
+  | 'All'
+  | 'Cases'
+  | 'Chargers'
+  | 'Power Banks'
+  | 'Cables'
+  | 'Mounts & Stands'
+  | 'Screen Protectors'
+  | 'Audio';
+
+export type DeviceFilter =
+  | 'All Devices'
+  | 'iPhone 16 / 15'
+  | 'Galaxy S25 / S24'
+  | 'Pixel 9'
+  | 'USB-C Universal';
+
+export interface Swatch {
+  name: string;
+  hex: string;
+}
+
+export interface Product {
+  id: string;
+  sku: string;
+  name: string;
+  category: Exclude<Category, 'All'>;
+  price: number;
+  compareAtPrice?: number;
+  rating: number;
+  reviewCount: number;
+  badge?: string;
+  tagline: string;
+  description: string;
+  devices: Exclude<DeviceFilter, 'All Devices'>[];
+  swatches: Swatch[];
+  specs: { label: string; value: string }[];
+  visualType:
+    | 'case-aramid'
+    | 'case-clear'
+    | 'charger-65w'
+    | 'charger-30w'
+    | 'powerbank-qi2'
+    | 'powerbank-20k'
+    | 'cable-240w'
+    | 'cable-90deg'
+    | 'mount-car'
+    | 'mount-desk'
+    | 'screen-armor'
+    | 'audio-dac';
+}
+
+export const CATEGORIES: Category[] = [
+  'All',
+  'Cases',
+  'Chargers',
+  'Power Banks',
+  'Cables',
+  'Mounts & Stands',
+  'Screen Protectors',
+  'Audio',
+];
+
+export const DEVICE_FILTERS: DeviceFilter[] = [
+  'All Devices',
+  'iPhone 16 / 15',
+  'Galaxy S25 / S24',
+  'Pixel 9',
+  'USB-C Universal',
+];
+
+export const PRODUCTS: Product[] = [
+  {
+    id: 'maglock-aramid-case',
+    sku: '7P-CS-600',
+    name: 'MagLock 600D Aramid Case',
+    category: 'Cases',
+    price: 48,
+    compareAtPrice: 58,
+    rating: 4.9,
+    reviewCount: 418,
+    badge: 'Best Seller',
+    tagline: '0.9mm woven aramid shell with N52 magnets',
+    description:
+      'Molded from 600D aramid fiber so it grips well without adding bulk. An internal N52 magnet ring locks onto Qi2 chargers and car mounts, while a CNC-machined aluminum rim keeps camera lenses off flat tables.',
+    devices: ['iPhone 16 / 15', 'Galaxy S25 / S24'],
+    swatches: [
+      { name: 'Carbon Weave', hex: '#1E1F22' },
+      { name: 'Slate Cobalt', hex: '#28456C' },
+      { name: 'Signal Orange', hex: '#D94E28' },
+    ],
+    specs: [
+      { label: 'Material', value: '600D Aramid + Anodized Alloy' },
+      { label: 'Thickness', value: '0.9 mm' },
+      { label: 'Magnet Pull', value: '18N N52 Array' },
+      { label: 'Weight', value: '21 g' },
+    ],
+    visualType: 'case-aramid',
+  },
+  {
+    id: 'gan-65w-pocket-brick',
+    sku: '7P-CH-065',
+    name: '65W GaN Dual-Port Pocket Brick',
+    category: 'Chargers',
+    price: 44,
+    rating: 4.8,
+    reviewCount: 312,
+    badge: 'Flagship',
+    tagline: 'Two USB-C ports, folding prongs, laptop-grade output',
+    description:
+      'Replaces both your laptop brick and phone charger. Gallium nitride switching keeps surface temperatures low even at full 65W load, and folding prongs slip flat into a jacket pocket.',
+    devices: ['USB-C Universal', 'iPhone 16 / 15', 'Galaxy S25 / S24', 'Pixel 9'],
+    swatches: [
+      { name: 'Matte Graphite', hex: '#232428' },
+      { name: 'Chalk White', hex: '#E8E6E0' },
+    ],
+    specs: [
+      { label: 'Max Output', value: '65W PD 3.0 + PPS' },
+      { label: 'Ports', value: '2x USB-C (45W + 20W split)' },
+      { label: 'Footprint', value: '48 x 48 x 30 mm' },
+      { label: 'Weight', value: '108 g' },
+    ],
+    visualType: 'charger-65w',
+  },
+  {
+    id: 'qi2-10k-power-bank',
+    sku: '7P-PB-10K',
+    name: '10K Qi2 Magnetic Power Bank',
+    category: 'Power Banks',
+    price: 68,
+    compareAtPrice: 79,
+    rating: 4.9,
+    reviewCount: 276,
+    badge: 'New',
+    tagline: '15W Qi2 snap-on wireless + 30W wired USB-C',
+    description:
+      'Snaps cleanly to the back of your phone with zero overhang on camera bumps. Delivers 15W certified Qi2 wireless charging on the go, or plug into the bottom USB-C port for 30W fast wired top-ups.',
+    devices: ['iPhone 16 / 15', 'Pixel 9', 'USB-C Universal'],
+    swatches: [
+      { name: 'Space Titanium', hex: '#4B4E54' },
+      { name: 'Obsidian', hex: '#18181B' },
+      { name: 'Sandstone', hex: '#C7BFB1' },
+    ],
+    specs: [
+      { label: 'Capacity', value: '10,000 mAh / 38.5 Wh' },
+      { label: 'Wireless', value: '15W Qi2 Certified' },
+      { label: 'Wired USB-C', value: '30W In / Out' },
+      { label: 'Chassis', value: 'Bead-blasted Aluminum + Silicone' },
+    ],
+    visualType: 'powerbank-qi2',
+  },
+  {
+    id: 'kevlar-240w-cable',
+    sku: '7P-CB-240',
+    name: '240W Aramid-Braided USB-C Cable (2m)',
+    category: 'Cables',
+    price: 22,
+    rating: 4.8,
+    reviewCount: 540,
+    tagline: 'E-marker chip, alloy collars, 30,000-bend rated',
+    description:
+      'Built for people tired of frayed rubber cables. Tightly woven double-braided jacket resists tangles, while extended strain-relief boots protect the neck where cables usually fail.',
+    devices: ['USB-C Universal', 'iPhone 16 / 15', 'Galaxy S25 / S24', 'Pixel 9'],
+    swatches: [
+      { name: 'Carbon Black', hex: '#1B1C1E' },
+      { name: 'Signal Orange', hex: '#E84A27' },
+      { name: 'Ash Grey', hex: '#7A7D82' },
+    ],
+    specs: [
+      { label: 'Power Rating', value: '240W USB-C PD 3.1' },
+      { label: 'Length', value: '2.0 meters' },
+      { label: 'Data Speed', value: '480 Mbps (USB 2.0)' },
+      { label: 'Bend Test', value: '30,000+ cycles' },
+    ],
+    visualType: 'cable-240w',
+  },
+  {
+    id: 'sapphire-9h-armor',
+    sku: '7P-SP-009',
+    name: 'Sapphire-Coated 9H Screen Armor (2-Pack)',
+    category: 'Screen Protectors',
+    price: 28,
+    rating: 4.7,
+    reviewCount: 194,
+    tagline: 'Pull-tab dust-free applicator included',
+    description:
+      'Drop your phone into the alignment tray, pull the dust-strip, and press down. You get a bubble-free edge-to-edge seal in ten seconds with an oleophobic finish that wipes clean.',
+    devices: ['iPhone 16 / 15', 'Galaxy S25 / S24', 'Pixel 9'],
+    swatches: [{ name: 'Optical Clear', hex: '#DDE5ED' }],
+    specs: [
+      { label: 'Hardness', value: '9H Aluminosilicate + Sapphire Coat' },
+      { label: 'Thickness', value: '0.33 mm' },
+      { label: 'In the Box', value: '2x Glass + Auto-Align Tray' },
+      { label: 'Compatibility', value: 'Case-friendly 0.4mm inset' },
+    ],
+    visualType: 'screen-armor',
+  },
+  {
+    id: 'zero-wobble-car-mount',
+    sku: '7P-MT-CAR',
+    name: 'Zero-Wobble MagSafe Car Vent Mount',
+    category: 'Mounts & Stands',
+    price: 36,
+    rating: 4.8,
+    reviewCount: 229,
+    tagline: 'Steel hook clamp that locks onto any vent blade',
+    description:
+      'Spring clips slip off on rough roads. Our threaded steel hook grabs the back of the vent louver and locks tight, holding your phone steady over potholes and speed bumps.',
+    devices: ['iPhone 16 / 15', 'Galaxy S25 / S24'],
+    swatches: [
+      { name: 'Anodized Black', hex: '#1C1D20' },
+      { name: 'Gunmetal', hex: '#52565E' },
+    ],
+    specs: [
+      { label: 'Clamp Type', value: 'Threaded Steel Vent Hook' },
+      { label: 'Rotation', value: '360° Tension Ball Joint' },
+      { label: 'Magnet Array', value: '20N Dual-Ring N52' },
+      { label: 'Contact Pad', value: 'Soft-touch Silicone' },
+    ],
+    visualType: 'mount-car',
+  },
+  {
+    id: 'alloy-desk-dock',
+    sku: '7P-MT-DSK',
+    name: 'Alloy Desk Dock (Qi2 15W)',
+    category: 'Mounts & Stands',
+    price: 74,
+    rating: 4.9,
+    reviewCount: 163,
+    badge: 'Staff Pick',
+    tagline: '420g weighted zinc base for one-handed undocking',
+    description:
+      'Lift your phone off the charger without dragging the stand across your desk. The 420g weighted base stays planted on micro-suction feet, and the puck tilts up to 60 degrees for StandBy mode.',
+    devices: ['iPhone 16 / 15', 'Pixel 9'],
+    swatches: [
+      { name: 'Raw Titanium', hex: '#8A8D93' },
+      { name: 'Matte Black', hex: '#1B1C1E' },
+    ],
+    specs: [
+      { label: 'Charging', value: '15W Qi2 Magnetic' },
+      { label: 'Base Weight', value: '420 g Die-Cast Zinc' },
+      { label: 'Tilt Range', value: '0° to 60° Stepless' },
+      { label: 'Cable', value: '1.5m Braided USB-C Included' },
+    ],
+    visualType: 'mount-desk',
+  },
+  {
+    id: 'mini-30w-gan-cube',
+    sku: '7P-CH-030',
+    name: '30W Mini GaN Travel Cube',
+    category: 'Chargers',
+    price: 24,
+    rating: 4.7,
+    reviewCount: 389,
+    tagline: '31mm cube that hits 50% battery in 26 minutes',
+    description:
+      'Roughly the size of an old 5W cube, yet outputs a full 30W via USB-C PD and Samsung Super Fast Charging (PPS). Ideal for overnight bags and bedside outlets.',
+    devices: ['USB-C Universal', 'iPhone 16 / 15', 'Galaxy S25 / S24', 'Pixel 9'],
+    swatches: [
+      { name: 'Chalk White', hex: '#EAE8E3' },
+      { name: 'Carbon', hex: '#202124' },
+      { name: 'Cobalt', hex: '#2563EB' },
+    ],
+    specs: [
+      { label: 'Output', value: '30W USB-C PD 3.0 / PPS' },
+      { label: 'Size', value: '31 x 31 x 32 mm' },
+      { label: 'Weight', value: '42 g' },
+      { label: 'Safety', value: 'Thermal + Surge Protection' },
+    ],
+    visualType: 'charger-30w',
+  },
+  {
+    id: 'clearflex-impact-case',
+    sku: '7P-CS-CLR',
+    name: 'ClearFlex Impact Case',
+    category: 'Cases',
+    price: 34,
+    rating: 4.6,
+    reviewCount: 281,
+    tagline: 'UV-stabilized clear shell with 3m drop corners',
+    description:
+      'Made with Bayer UV-resistant polycarbonate so it stays clear instead of turning amber after three months. Recessed air pockets in all four corners absorb concrete impacts.',
+    devices: ['iPhone 16 / 15', 'Galaxy S25 / S24', 'Pixel 9'],
+    swatches: [
+      { name: 'Crystal Clear', hex: '#D8E1E8' },
+      { name: 'Smoke Tint', hex: '#4B5058' },
+    ],
+    specs: [
+      { label: 'Drop Rating', value: '3.0 meters (MIL-STD-810G)' },
+      { label: 'Buttons', value: 'Independent Tactile Alloy' },
+      { label: 'Backplate', value: 'Anti-scratch Polycarbonate' },
+      { label: 'MagSafe', value: 'Integrated 16N Ring' },
+    ],
+    visualType: 'case-clear',
+  },
+  {
+    id: 'usbc-dac-earbuds',
+    sku: '7P-AU-DAC',
+    name: 'USB-C DAC Earbuds (Hi-Res)',
+    category: 'Audio',
+    price: 39,
+    rating: 4.8,
+    reviewCount: 147,
+    tagline: 'Zero-latency wired audio with 32-bit DAC',
+    description:
+      'No battery to charge, no Bluetooth compression, and no audio lag during calls or games. An inline 32-bit/384kHz DAC drives 10mm dynamic drivers with clean vocal clarity.',
+    devices: ['USB-C Universal', 'iPhone 16 / 15', 'Galaxy S25 / S24', 'Pixel 9'],
+    swatches: [
+      { name: 'Graphite', hex: '#26272B' },
+      { name: 'Silver', hex: '#B4B8BF' },
+    ],
+    specs: [
+      { label: 'DAC Chip', value: '32-bit / 384 kHz' },
+      { label: 'Driver', value: '10 mm Dynamic' },
+      { label: 'Mic', value: 'Inline MEMS + 3-Button Remote' },
+      { label: 'Cable', value: '1.2 m Braided Anti-Tangle' },
+    ],
+    visualType: 'audio-dac',
+  },
+  {
+    id: 'power-station-20k',
+    sku: '7P-PB-20K',
+    name: '20K Laptop + Phone Power Station',
+    category: 'Power Banks',
+    price: 92,
+    compareAtPrice: 110,
+    rating: 4.9,
+    reviewCount: 205,
+    badge: 'Pro',
+    tagline: '100W single-port output with live OLED wattage screen',
+    description:
+      'Packs 74Wh (TSA carry-on safe) with a real-time OLED readout showing exact input/output watts and remaining minutes. Charges a MacBook Air and a phone simultaneously.',
+    devices: ['USB-C Universal', 'iPhone 16 / 15', 'Galaxy S25 / S24', 'Pixel 9'],
+    swatches: [
+      { name: 'Matte Slate', hex: '#2D3036' },
+      { name: 'Signal Orange', hex: '#D94E28' },
+    ],
+    specs: [
+      { label: 'Capacity', value: '20,000 mAh / 74 Wh' },
+      { label: 'Ports', value: '2x USB-C (100W + 30W) + 1x USB-A' },
+      { label: 'Display', value: 'OLED Wattage & Runtime' },
+      { label: 'Recharge Time', value: '55 mins (65W input)' },
+    ],
+    visualType: 'powerbank-20k',
+  },
+  {
+    id: 'right-angle-gaming-cable',
+    sku: '7P-CB-090',
+    name: 'Right-Angle Gaming USB-C Cable (1.5m)',
+    category: 'Cables',
+    price: 19,
+    rating: 4.7,
+    reviewCount: 318,
+    tagline: '90-degree low-profile plug stays out of your palm',
+    description:
+      'Designed for landscape gaming and streaming while plugged in. The flush 90-degree USB-C connector hugs the side of your phone and supports full 100W pass-through charging.',
+    devices: ['USB-C Universal', 'iPhone 16 / 15', 'Galaxy S25 / S24', 'Pixel 9'],
+    swatches: [
+      { name: 'Stealth Black', hex: '#18181B' },
+      { name: 'Signal Orange', hex: '#E84A27' },
+    ],
+    specs: [
+      { label: 'Power Rating', value: '100W PD (5A / 20V)' },
+      { label: 'Connector', value: '90° Low-Profile Aluminum' },
+      { label: 'Length', value: '1.5 meters' },
+      { label: 'Jacket', value: 'Soft-weave Nylon' },
+    ],
+    visualType: 'cable-90deg',
+  },
+];
