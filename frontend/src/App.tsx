@@ -36,7 +36,6 @@ import { CommandSearchModal } from './components/CommandSearchModal';
 import { type LegalPageId } from './components/LegalModal';
 import { NewLaunchSlider } from './components/NewLaunchSlider';
 import { RecentlyViewed } from './components/RecentlyViewed';
-import { BundleBuilder } from './components/BundleBuilder';
 import { MegaMenu } from './components/MegaMenu';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { type UserProfile } from './components/AccountModal';
@@ -245,25 +244,6 @@ export function App() {
       return [...prev, { key, product, swatch, device: selectedDevice, qty }];
     });
     showToast(`Added ${product.name} to cart`);
-  };
-
-  const handleAddKit = (items: { product: Product; swatch: Swatch }[]) => {
-    setCart((prev) => {
-      const next = [...prev];
-      for (const { product, swatch } of items) {
-        const selectedDevice = product.devices[0];
-        const key = `${product.id}__${swatch.name}__${selectedDevice}`;
-        const existingIdx = next.findIndex((i) => i.key === key);
-        if (existingIdx >= 0) {
-          next[existingIdx] = { ...next[existingIdx], qty: next[existingIdx].qty + 1 };
-        } else {
-          next.push({ key, product, swatch, device: selectedDevice, qty: 1 });
-        }
-      }
-      return next;
-    });
-    navigate('/cart');
-    showToast('Added 3-piece Carry Kit to cart');
   };
 
   const handleUpdateQty = (key: string, delta: number) => {
@@ -798,10 +778,6 @@ export function App() {
                     </motion.div>
                   )}
                 </section>
-
-                <div id="kit-builder">
-                  <BundleBuilder onAddKit={handleAddKit} />
-                </div>
 
                 <RecentlyViewed items={recentEntries} onQuickView={openQuickView} />
 
