@@ -50,6 +50,7 @@ import { AboutPage } from './components/AboutPage';
 import { ContactPage } from './components/ContactPage';
 import { FaqPage } from './components/FaqPage';
 import { CategoryPage } from './components/CategoryPage';
+import { CollectionPage } from './components/CollectionPage';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating' | 'discount';
 
@@ -70,6 +71,19 @@ const BRAND_OPTIONS = [
   '7 primee Audio',
 ];
 
+const COMPATIBILITY_TREE: Record<string, { label: string; device: DeviceFilter }[]> = {
+  Apple: [
+    { label: 'iPhone 16 Pro Max / 16 Pro', device: 'iPhone 16 / 15' },
+    { label: 'iPhone 15 / 15 Plus', device: 'iPhone 16 / 15' },
+  ],
+  Samsung: [
+    { label: 'Galaxy S25 Ultra / S25', device: 'Galaxy S25 / S24' },
+    { label: 'Galaxy S24 Ultra / S24', device: 'Galaxy S25 / S24' },
+  ],
+  Google: [{ label: 'Pixel 9 Pro / Pixel 9', device: 'Pixel 9' }],
+  Universal: [{ label: 'MacBook / iPad / Android USB-C', device: 'USB-C Universal' }],
+};
+
 export function App() {
   const [showAnnouncement, setShowAnnouncement] = useState(true);
   const [category, setCategory] = useState<Category>(() => {
@@ -83,6 +97,7 @@ export function App() {
   const [search, setSearch] = useState('');
   const [brandFilter, setBrandFilter] = useState('All Brands');
   const [maxPrice, setMaxPrice] = useState<string>('All Prices');
+  const [compatBrand, setCompatBrand] = useState('Apple');
   const [sort, setSort] = useState<SortOption>('featured');
 
   const [catalogProducts, setCatalogProducts] = useState<Product[]>(PRODUCTS);
@@ -425,6 +440,15 @@ export function App() {
               Home
             </button>
 
+            <button
+              type="button"
+              className={`ref-nav-link ${location.pathname === '/shop' ? 'active' : ''}`}
+              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
+              onClick={() => navigate('/shop')}
+            >
+              Shop All
+            </button>
+
             <MegaMenu
               activeCategory={category}
               onSelectCategory={(cat) => {
@@ -439,16 +463,35 @@ export function App() {
 
             <button
               type="button"
-              className="ref-nav-link"
+              className={`ref-nav-link ${location.pathname === '/deals' ? 'active' : ''}`}
               style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
-              onClick={() => {
-                if (location.pathname !== '/') navigate('/');
-                window.setTimeout(() => {
-                  document.getElementById('best-deals')?.scrollIntoView({ behavior: 'smooth' });
-                }, 60);
-              }}
+              onClick={() => navigate('/deals')}
             >
-              Deals
+              Best Deals
+            </button>
+            <button
+              type="button"
+              className={`ref-nav-link ${location.pathname === '/new-arrivals' ? 'active' : ''}`}
+              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
+              onClick={() => navigate('/new-arrivals')}
+            >
+              New Arrivals
+            </button>
+            <button
+              type="button"
+              className={`ref-nav-link ${location.pathname === '/best-sellers' ? 'active' : ''}`}
+              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
+              onClick={() => navigate('/best-sellers')}
+            >
+              Best Sellers
+            </button>
+            <button
+              type="button"
+              className={`ref-nav-link ${location.pathname === '/brands' ? 'active' : ''}`}
+              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
+              onClick={() => navigate('/brands')}
+            >
+              Brands
             </button>
             <button
               type="button"
@@ -456,7 +499,7 @@ export function App() {
               style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
               onClick={() => navigate('/about')}
             >
-              About
+              About Us
             </button>
             <button
               type="button"
@@ -464,15 +507,7 @@ export function App() {
               style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
               onClick={() => navigate('/contact')}
             >
-              Contact
-            </button>
-            <button
-              type="button"
-              className={`ref-nav-link ${location.pathname === '/faq' ? 'active' : ''}`}
-              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
-              onClick={() => navigate('/faq')}
-            >
-              FAQ
+              Contact Us
             </button>
           </nav>
 
@@ -660,6 +695,91 @@ export function App() {
           )}
           <Route path="/categories/:slug" element={<CategoryRouteWrapper />} />
           <Route
+            path="/shop"
+            element={
+              <CollectionPage
+                title="Shop All Accessories"
+                subtitle="Complete 7 primee lineup of aramid cases, GaN bricks, Qi2 packs, and braided cables."
+                products={catalogProducts}
+                wishlist={wishlist}
+                compareIds={compareIds}
+                onBack={() => navigate('/')}
+                onToggleWishlist={handleToggleWishlist}
+                onToggleCompare={handleToggleCompare}
+                onOpenProduct={(p) => openQuickView(p)}
+                onAddToCart={(p, sw) => handleAddToCart(p, sw)}
+              />
+            }
+          />
+          <Route
+            path="/deals"
+            element={
+              <CollectionPage
+                title="Best Deals"
+                subtitle="Limited-time markdowns on flagship chargers, cases, and power stations."
+                products={catalogProducts.filter((p) => Boolean(p.compareAtPrice))}
+                wishlist={wishlist}
+                compareIds={compareIds}
+                onBack={() => navigate('/')}
+                onToggleWishlist={handleToggleWishlist}
+                onToggleCompare={handleToggleCompare}
+                onOpenProduct={(p) => openQuickView(p)}
+                onAddToCart={(p, sw) => handleAddToCart(p, sw)}
+              />
+            }
+          />
+          <Route
+            path="/new-arrivals"
+            element={
+              <CollectionPage
+                title="New Arrivals"
+                subtitle="Latest Series 07 hardware drops from 7 primee."
+                products={catalogProducts.filter((p) => p.isNew)}
+                wishlist={wishlist}
+                compareIds={compareIds}
+                onBack={() => navigate('/')}
+                onToggleWishlist={handleToggleWishlist}
+                onToggleCompare={handleToggleCompare}
+                onOpenProduct={(p) => openQuickView(p)}
+                onAddToCart={(p, sw) => handleAddToCart(p, sw)}
+              />
+            }
+          />
+          <Route
+            path="/best-sellers"
+            element={
+              <CollectionPage
+                title="Best Sellers"
+                subtitle="Top-rated daily carry essentials chosen by 7 primee customers."
+                products={catalogProducts.filter((p) => p.isBestSeller)}
+                wishlist={wishlist}
+                compareIds={compareIds}
+                onBack={() => navigate('/')}
+                onToggleWishlist={handleToggleWishlist}
+                onToggleCompare={handleToggleCompare}
+                onOpenProduct={(p) => openQuickView(p)}
+                onAddToCart={(p, sw) => handleAddToCart(p, sw)}
+              />
+            }
+          />
+          <Route
+            path="/brands"
+            element={
+              <CollectionPage
+                title="7 primee Product Lines"
+                subtitle="Explore 7 primee Armor, Power, Link, Mount, and Audio collections."
+                products={catalogProducts}
+                wishlist={wishlist}
+                compareIds={compareIds}
+                onBack={() => navigate('/')}
+                onToggleWishlist={handleToggleWishlist}
+                onToggleCompare={handleToggleCompare}
+                onOpenProduct={(p) => openQuickView(p)}
+                onAddToCart={(p, sw) => handleAddToCart(p, sw)}
+              />
+            }
+          />
+          <Route
             path="/about"
             element={<AboutPage onBack={() => navigate('/')} onShopNow={() => navigate('/')} />}
           />
@@ -811,6 +931,84 @@ export function App() {
                       </AnimatePresence>
                     </motion.div>
                   )}
+                </section>
+
+                {/* Compatibility Engine (Brand -> Model) + Featured Brands */}
+                <section className="container" style={{ marginBottom: 44 }}>
+                  <div className="compat-engine-card">
+                    <div>
+                      <span className="kit-kicker">COMPATIBILITY ENGINE</span>
+                      <h2 style={{ margin: '4px 0 6px', fontSize: 22 }}>
+                        Find Gear for Your Exact Phone
+                      </h2>
+                      <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-muted)' }}>
+                        Select your smartphone brand and model to filter compatible cases, Qi2 packs, and cables.
+                      </p>
+                    </div>
+                    <div className="compat-controls">
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                        {Object.keys(COMPATIBILITY_TREE).map((b) => (
+                          <button
+                            key={b}
+                            type="button"
+                            className={`mini-tab ${compatBrand === b ? 'active' : ''}`}
+                            onClick={() => setCompatBrand(b)}
+                          >
+                            {b}
+                          </button>
+                        ))}
+                      </div>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        {COMPATIBILITY_TREE[compatBrand].map((m) => (
+                          <button
+                            key={m.label}
+                            type="button"
+                            className="btn-glass"
+                            onClick={() => {
+                              setDevice(m.device);
+                              document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+                            }}
+                          >
+                            {m.label} →
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Recommended for You */}
+                <section className="container" style={{ marginBottom: 48 }}>
+                  <div className="ref-deals-header">
+                    <div>
+                      <h2 style={{ margin: 0, fontSize: 22 }}>Recommended for You</h2>
+                      <p>Top-rated picks across Power, Armor, and Audio.</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="ref-view-all"
+                      style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
+                      onClick={() => navigate('/best-sellers')}
+                    >
+                      <span>View Best Sellers</span>
+                      <ArrowRight size={15} />
+                    </button>
+                  </div>
+                  <div className="ref-deals-grid">
+                    {catalogProducts.filter((p) => p.isBestSeller || p.isNew).slice(0, 4).map((product, index) => (
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                        index={index}
+                        isWishlisted={wishlist.includes(product.id)}
+                        isCompared={compareIds.includes(product.id)}
+                        onToggleWishlist={handleToggleWishlist}
+                        onToggleCompare={handleToggleCompare}
+                        onQuickView={(p) => navigate(`/products/${p.id}`)}
+                        onAddToCart={(p, sw) => handleAddToCart(p, sw)}
+                      />
+                    ))}
+                  </div>
                 </section>
 
                 <RecentlyViewed items={recentEntries} onQuickView={openQuickView} />

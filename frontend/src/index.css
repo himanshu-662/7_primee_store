@@ -2676,3 +2676,27 @@ a {
 :root[data-theme='light'] .ref-cat-tile.active {
   color: var(--ink);
 }
+
+
+/* Compatibility Engine Card */
+.compat-engine-card {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 26px 28px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.compat-controls {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 860px) {
+  .compat-engine-card {
+    grid-template-columns: 1fr;
+  }
+}
