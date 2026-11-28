@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Check,
   ChevronDown,
   MapPin,
@@ -24,6 +25,7 @@ interface Props {
   onBack: () => void;
   onAddToCart: (product: Product, swatch: Swatch, device: string, qty: number) => void;
   onBuyNow: (product: Product, swatch: Swatch, device: string, qty: number) => void;
+  onAddReview: (review: Omit<ProductReview, 'id' | 'createdAt'>) => void;
   onToggleWishlist: (id: string) => void;
   onToggleCompare: (id: string) => void;
   onOpenProduct: (product: Product, swatch: Swatch) => void;
@@ -52,6 +54,7 @@ export const ProductDetailPage: React.FC<Props> = ({
   onBack,
   onAddToCart,
   onBuyNow,
+  onAddReview,
   onToggleWishlist,
   onToggleCompare,
   onOpenProduct,
@@ -64,9 +67,28 @@ export const ProductDetailPage: React.FC<Props> = ({
   const [deliveryMsg, setDeliveryMsg] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
+  const [revAuthor, setRevAuthor] = useState('');
+  const [revComment, setRevComment] = useState('');
+  const [revRating, setRevRating] = useState(5);
+
+  useEffect(() => {
+    setSwatch(product.swatches[0]);
+    setDevice(product.devices[0]);
+    setQty(1);
+    setZoomed(false);
+    setDeliveryMsg(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [product.id]);
+
+  const currentIdx = PRODUCTS.findIndex((p) => p.id === product.id);
+  const prevProduct = PRODUCTS[(currentIdx - 1 + PRODUCTS.length) % PRODUCTS.length];
+  const nextProduct = PRODUCTS[(currentIdx + 1) % PRODUCTS.length];
+
   const productReviews = reviews.filter((r) => r.productId === product.id);
   const related = PRODUCTS.filter(
-    (p) => p.id !== product.id && (p.category === product.category || p.devices.some((d) => product.devices.includes(d)))
+    (p) =>
+      p.id !== product.id &&
+      (p.category === product.category || p.devices.some((d) => product.devices.includes(d)))
   ).slice(0, 4);
 
   const handleCheckPincode = (e: React.FormEvent) => {
@@ -84,19 +106,56 @@ export const ProductDetailPage: React.FC<Props> = ({
     );
   };
 
+  const handleSubmitReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!revAuthor.trim() || !revComment.trim()) return;
+    onAddReview({
+      productId: product.id,
+      author: revAuthor.trim(),
+      device,
+      rating: revRating,
+      comment: revComment.trim(),
+    });
+    setRevAuthor('');
+    setRevComment('');
+    setRevRating(5);
+  };
+
   const discountPct = product.compareAtPrice
     ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
     : null;
 
   return (
     <div className="container pdp-page">
-      <button type="button" className="pdp-back-btn" onClick={onBack}>
-        <ArrowLeft size={16} />
-        <span>Back to Storefront</span>
-      </button>
+      <div className="pdp-topbar">
+        <button type="button" className="pdp-back-btn" style={{ marginBottom: 0 }} onClick={onBack}>
+          <ArrowLeft size={16} />
+          <span>Back to Storefront</span>
+        </button>
+
+        <div className="pdp-pager">
+          <button
+            type="button"
+            className="btn-glass"
+            style={{ height: 34, fontSize: 12 }}
+            onClick={() => onOpenProduct(prevProduct, prevProduct.swatches[0])}
+          >
+            <ArrowLeft size={13} />
+            <span>{prevProduct.name}</span>
+          </button>
+          <button
+            type="button"
+            className="btn-glass"
+            style={{ height: 34, fontSize: 12 }}
+            onClick={() => onOpenProduct(nextProduct, nextProduct.swatches[0])}
+          >
+            <span>{nextProduct.name}</span>
+            <ArrowRight size={13} />
+          </button>
+        </div>
+      </div>
 
       <div className="pdp-grid">
-        {/* Left: Zoomable Image Gallery */}
         <div className="pdp-gallery">
           <div
             className={`pdp-main-visual ${zoomed ? 'zoomed' : ''}`}
@@ -122,7 +181,6 @@ export const ProductDetailPage: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Right: Product Info & Actions */}
         <div className="pdp-info">
           <div className="card-meta">
             <span>{product.brand} · {product.category} · SKU {product.sku}</span>
@@ -142,7 +200,11 @@ export const ProductDetailPage: React.FC<Props> = ({
                 {formatINR(product.compareAtPrice)}
               </span>
             )}
-            {discountPct && <span className="ref-discount-badge" style={{ position: 'static' }}>{discountPct}% OFF</span>}
+            {discountPct && (
+              <span className="ref-discount-badge" style={{ position: 'static' }}>
+                {discountPct}% OFF
+              </span>
+            )}
           </div>
 
           <div>
@@ -161,7 +223,6 @@ export const ProductDetailPage: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Pincode Delivery Checker */}
           <form className="pdp-pincode-box" onSubmit={handleCheckPincode}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700 }}>
               <MapPin size={14} color="#A78BFA" />
@@ -225,7 +286,6 @@ export const ProductDetailPage: React.FC<Props> = ({
             ))}
           </div>
 
-          {/* FAQ Accordion */}
           <div className="pdp-faqs">
             <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>Frequently Asked Questions</h3>
             {FAQS.map((item, idx) => {
@@ -254,7 +314,76 @@ export const ProductDetailPage: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Related Products */}
+      {/* Product Reviews Section */}
+      <section className="pdp-reviews-section">
+        <h2 style={{ margin: '0 0 14px', fontSize: 22 }}>
+          Customer Reviews ({productReviews.length})
+        </h2>
+        <div className="pdp-reviews-grid">
+          <div style={{ display: 'grid', gap: 10 }}>
+            {productReviews.length === 0 ? (
+              <div className="modal-review-item">
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-muted)' }}>
+                  No custom reviews yet for {product.name}. Be the first to share your experience.
+                </p>
+              </div>
+            ) : (
+              productReviews.map((rev) => (
+                <div key={rev.id} className="modal-review-item">
+                  <div className="modal-review-top">
+                    <strong>{rev.author}</strong>
+                    <span className="card-rating">
+                      <Star size={11} fill="#FACC15" color="#FACC15" />
+                      {rev.rating}.0
+                    </span>
+                  </div>
+                  <span style={{ fontSize: 11, color: 'var(--ink-muted)' }}>
+                    {rev.device} · {rev.createdAt}
+                  </span>
+                  <p style={{ margin: '4px 0 0', fontSize: 13 }}>{rev.comment}</p>
+                </div>
+              ))
+            )}
+          </div>
+
+          <form className="pdp-pincode-box" onSubmit={handleSubmitReview}>
+            <h3 style={{ margin: '0 0 10px', fontSize: 15 }}>Write a Review</h3>
+            <div style={{ display: 'grid', gap: 8 }}>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  required
+                  className="dark-input"
+                  placeholder="Your name"
+                  value={revAuthor}
+                  onChange={(e) => setRevAuthor(e.target.value)}
+                />
+                <select
+                  className="dark-input"
+                  style={{ maxWidth: 110 }}
+                  value={revRating}
+                  onChange={(e) => setRevRating(Number(e.target.value))}
+                  aria-label="Rating"
+                >
+                  <option value={5}>5 Stars</option>
+                  <option value={4}>4 Stars</option>
+                  <option value={3}>3 Stars</option>
+                </select>
+              </div>
+              <input
+                required
+                className="dark-input"
+                placeholder="How does it fit or perform?"
+                value={revComment}
+                onChange={(e) => setRevComment(e.target.value)}
+              />
+              <button type="submit" className="ref-cta-btn" style={{ width: '100%' }}>
+                Submit Review
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
       {related.length > 0 && (
         <section style={{ marginTop: 48 }}>
           <h2 style={{ margin: '0 0 16px', fontSize: 22 }}>Related Accessories</h2>

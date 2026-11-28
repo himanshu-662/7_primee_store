@@ -124,9 +124,9 @@ export function App() {
     window.setTimeout(() => setToast(null), 2400);
   };
 
-  const openQuickView = (product: Product, swatch: Swatch) => {
-    setModalTarget({ product, swatch });
+  const openQuickView = (product: Product) => {
     setRecentIds((prev) => [product.id, ...prev.filter((id) => id !== product.id)].slice(0, 4));
+    navigate(`/products/${product.id}`);
   };
 
   const recentEntries: RecentlyViewedEntry[] = useMemo(
@@ -265,7 +265,20 @@ export function App() {
 
   const ProductRouteWrapper = () => {
     const { id } = useParams();
-    const found = PRODUCTS.find((p) => p.id === id) ?? PRODUCTS[0];
+    const found = PRODUCTS.find((p) => p.id === id);
+    if (!found) {
+      return (
+        <div className="container pdp-page">
+          <div className="ref-empty">
+            <h2>Product Not Found</h2>
+            <p>The product ID &ldquo;{id}&rdquo; does not exist in our catalog.</p>
+            <button type="button" className="ref-cta-btn" onClick={() => navigate('/')}>
+              Return to Storefront
+            </button>
+          </div>
+        </div>
+      );
+    }
     return (
       <ProductDetailPage
         product={found}
@@ -278,9 +291,10 @@ export function App() {
           handleAddToCart(p, sw, dev, q);
           setIsCartOpen(true);
         }}
+        onAddReview={handleAddReview}
         onToggleWishlist={handleToggleWishlist}
         onToggleCompare={handleToggleCompare}
-        onOpenProduct={(p) => navigate(`/products/${p.id}`)}
+        onOpenProduct={(p) => openQuickView(p)}
       />
     );
   };
@@ -410,6 +424,13 @@ export function App() {
 
       <main id="top">
         <Routes>
+          {PRODUCTS.map((p) => (
+            <Route
+              key={p.id}
+              path={`/products/${p.id}`}
+              element={<ProductRouteWrapper />}
+            />
+          ))}
           <Route
             path="/products/:id"
             element={<ProductRouteWrapper />}
