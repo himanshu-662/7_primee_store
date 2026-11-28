@@ -2700,3 +2700,228 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Dual-Row Amazon-Inspired 7 primee Navbar */
+.dual-header {
+  background: rgba(11, 11, 20, 0.96);
+}
+
+.dual-nav-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 64px;
+}
+
+.dual-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.deliver-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.deliver-pill:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.deliver-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.deliver-text span {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.deliver-text strong {
+  font-size: 12px;
+}
+
+.dual-search-bar {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+}
+
+.dual-search-bar:focus-within {
+  border-color: var(--accent-bright);
+}
+
+.dual-search-scope {
+  height: 100%;
+  padding: 0 10px;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.dual-search-input {
+  flex: 1;
+  height: 100%;
+  padding: 0 64px 0 12px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  outline: none;
+}
+
+.dual-search-submit {
+  width: 44px;
+  height: 100%;
+  border: none;
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dual-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dual-nav-account {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  line-height: 1.18;
+  cursor: pointer;
+}
+
+.dual-nav-account:hover,
+.dual-nav-cart:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.dual-nav-account span {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.dual-nav-account strong {
+  font-size: 12px;
+}
+
+.dual-nav-cart {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dual-nav-sub {
+  background: #141422;
+  border-top: 1px solid var(--border);
+}
+
+.dual-nav-sub-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 40px;
+}
+
+.dual-sub-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dual-sub-links::-webkit-scrollbar {
+  display: none;
+}
+
+.dual-sub-link {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dual-sub-link:hover,
+.dual-sub-link.active {
+  color: #ffffff;
+  background: rgba(139, 92, 246, 0.16);
+}
+
+:root[data-theme='light'] .dual-header {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+:root[data-theme='light'] .dual-nav-sub {
+  background: #eceaf6;
+}
+
+:root[data-theme='light'] .dual-sub-link:hover,
+:root[data-theme='light'] .dual-sub-link.active {
+  color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  .dual-nav-top {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 0;
+  }
+  .dual-search-bar {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .deliver-pill,
+  .dual-nav-account {
+    display: none;
+  }
+}

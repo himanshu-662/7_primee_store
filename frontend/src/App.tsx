@@ -7,11 +7,11 @@ import {
   Flame,
   GitCompareArrows,
   Heart,
+  MapPin,
   Moon,
   Search,
   ShoppingCart,
   Sun,
-  User,
   X,
   Zap,
 } from 'lucide-react';
@@ -411,132 +411,88 @@ export function App() {
         </div>
       )}
 
-      <header className="ref-header">
-        <div className="container ref-header-inner">
-          <button
-            type="button"
-            className="brand"
-            style={{ border: 'none', background: 'transparent', color: 'inherit', cursor: 'pointer', padding: 0 }}
-            onClick={() => {
-              navigate('/');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          >
-            <span className="brand-mark">7p</span>
-            <span>7 primee</span>
-          </button>
-
-          <nav className="ref-nav" aria-label="Primary navigation">
+      <header className="ref-header dual-header">
+        {/* Row 1: Brand, Deliver-To, Unified Search, Account / Wishlist / Bag */}
+        <div className="container dual-nav-top">
+          <div className="dual-nav-left">
             <button
               type="button"
-              className={`ref-nav-link ${location.pathname === '/' ? 'active' : ''}`}
-              style={{ border: 'none', borderBottom: location.pathname === '/' ? '2px solid var(--accent-bright)' : '2px solid transparent', background: 'transparent', cursor: 'pointer' }}
+              className="brand"
+              style={{ border: 'none', background: 'transparent', color: 'inherit', cursor: 'pointer', padding: 0 }}
               onClick={() => {
-                setCategory('All');
                 navigate('/');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             >
-              Home
+              <span className="brand-mark">7p</span>
+              <span>7 primee</span>
             </button>
 
             <button
               type="button"
-              className={`ref-nav-link ${location.pathname === '/shop' ? 'active' : ''}`}
-              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
-              onClick={() => navigate('/shop')}
+              className="deliver-pill"
+              onClick={() => navigate('/account')}
+              title="Manage delivery addresses"
             >
-              Shop All
+              <MapPin size={15} color="#A78BFA" />
+              <div className="deliver-text">
+                <span>Deliver to</span>
+                <strong>{user ? user.name.split(' ')[0] : 'India 560038'}</strong>
+              </div>
             </button>
+          </div>
 
-            <MegaMenu
-              activeCategory={category}
-              onSelectCategory={(cat) => {
-                setCategory(cat);
-                if (location.pathname !== '/') navigate('/');
-              }}
-              onSelectDevice={(dev) => {
-                setDevice(dev);
-                if (location.pathname !== '/') navigate('/');
-              }}
-            />
+          <form
+            className="dual-search-bar"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (location.pathname !== '/') navigate('/');
+              document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+          >
+            <select
+              className="dual-search-scope"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as Category)}
+              aria-label="Search category scope"
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
 
-            <button
-              type="button"
-              className={`ref-nav-link ${location.pathname === '/deals' ? 'active' : ''}`}
-              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
-              onClick={() => navigate('/deals')}
-            >
-              Best Deals
-            </button>
-            <button
-              type="button"
-              className={`ref-nav-link ${location.pathname === '/new-arrivals' ? 'active' : ''}`}
-              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
-              onClick={() => navigate('/new-arrivals')}
-            >
-              New Arrivals
-            </button>
-            <button
-              type="button"
-              className={`ref-nav-link ${location.pathname === '/best-sellers' ? 'active' : ''}`}
-              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
-              onClick={() => navigate('/best-sellers')}
-            >
-              Best Sellers
-            </button>
-            <button
-              type="button"
-              className={`ref-nav-link ${location.pathname === '/brands' ? 'active' : ''}`}
-              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
-              onClick={() => navigate('/brands')}
-            >
-              Brands
-            </button>
-            <button
-              type="button"
-              className={`ref-nav-link ${location.pathname === '/about' ? 'active' : ''}`}
-              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
-              onClick={() => navigate('/about')}
-            >
-              About Us
-            </button>
-            <button
-              type="button"
-              className={`ref-nav-link ${location.pathname === '/contact' ? 'active' : ''}`}
-              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
-              onClick={() => navigate('/contact')}
-            >
-              Contact Us
-            </button>
-          </nav>
-
-          <div className="ref-search-wrap">
-            <Search size={15} />
             <input
               type="search"
-              className="ref-search-input"
-              placeholder="Search for mobile accessories..."
+              className="dual-search-input"
+              placeholder="Search 7 primee cases, 65W GaN, Qi2, cables..."
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
-                if (e.target.value.trim()) {
-                  document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+                if (e.target.value.trim() && location.pathname !== '/') {
+                  navigate('/');
                 }
               }}
               aria-label="Search for mobile accessories"
             />
+
             <button
               type="button"
               className="cmd-kbd"
+              style={{ right: 50 }}
               onClick={() => setIsCmdOpen(true)}
               title="Open Quick Search (Ctrl+K)"
             >
               Ctrl K
             </button>
-          </div>
 
-          <div className="ref-header-icons">
+            <button type="submit" className="dual-search-submit" aria-label="Search">
+              <Search size={16} />
+            </button>
+          </form>
+
+          <div className="dual-nav-right">
             <button
               type="button"
               className="ref-icon-only"
@@ -550,7 +506,7 @@ export function App() {
               aria-label="Notifications"
               title="Notifications"
             >
-              <Bell size={17} />
+              <Bell size={16} />
             </button>
 
             <button
@@ -560,18 +516,16 @@ export function App() {
               aria-label="Toggle theme"
               title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             >
-              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </button>
 
             <button
               type="button"
-              className="ref-icon-only"
+              className="dual-nav-account"
               onClick={() => navigate('/account')}
-              aria-label="Your account and orders"
-              title="Account & Orders"
             >
-              <User size={18} />
-              {orders.length > 0 && <span className="ref-icon-badge">{orders.length}</span>}
+              <span>Hello, {user ? user.name.split(' ')[0] : 'Sign in'}</span>
+              <strong>Account &amp; Orders</strong>
             </button>
 
             <button
@@ -581,20 +535,129 @@ export function App() {
               aria-label="Saved items"
               title="Saved Items"
             >
-              <Heart size={18} />
+              <Heart size={17} />
               {wishlist.length > 0 && <span className="ref-icon-badge">{wishlist.length}</span>}
             </button>
 
             <button
               type="button"
-              className="ref-icon-only"
+              className="dual-nav-cart"
               onClick={() => navigate('/cart')}
               aria-label="Open cart"
-              title="Shopping Bag"
             >
-              <ShoppingCart size={18} />
-              {totalCartQty > 0 && <span className="ref-icon-badge">{totalCartQty}</span>}
+              <div style={{ position: 'relative', display: 'inline-flex' }}>
+                <ShoppingCart size={20} />
+                {totalCartQty > 0 && <span className="ref-icon-badge">{totalCartQty}</span>}
+              </div>
+              <strong>Bag</strong>
             </button>
+          </div>
+        </div>
+
+        {/* Row 2: Secondary Category & Store Links Bar */}
+        <div className="dual-nav-sub">
+          <div className="container dual-nav-sub-inner">
+            <MegaMenu
+              activeCategory={category}
+              onSelectCategory={(cat) => {
+                setCategory(cat);
+                if (location.pathname !== '/') navigate('/');
+              }}
+              onSelectDevice={(dev) => {
+                setDevice(dev);
+                if (location.pathname !== '/') navigate('/');
+              }}
+            />
+
+            <div className="dual-sub-links">
+              <button
+                type="button"
+                className={`dual-sub-link ${location.pathname === '/' ? 'active' : ''}`}
+                onClick={() => {
+                  setCategory('All');
+                  navigate('/');
+                }}
+              >
+                Home
+              </button>
+              <button
+                type="button"
+                className={`dual-sub-link ${location.pathname === '/shop' ? 'active' : ''}`}
+                onClick={() => navigate('/shop')}
+              >
+                Shop All
+              </button>
+              <button
+                type="button"
+                className={`dual-sub-link ${location.pathname === '/deals' ? 'active' : ''}`}
+                onClick={() => navigate('/deals')}
+              >
+                Best Deals
+              </button>
+              <button
+                type="button"
+                className={`dual-sub-link ${location.pathname === '/new-arrivals' ? 'active' : ''}`}
+                onClick={() => navigate('/new-arrivals')}
+              >
+                New Arrivals
+              </button>
+              <button
+                type="button"
+                className={`dual-sub-link ${location.pathname === '/best-sellers' ? 'active' : ''}`}
+                onClick={() => navigate('/best-sellers')}
+              >
+                Best Sellers
+              </button>
+              <button
+                type="button"
+                className={`dual-sub-link ${location.pathname === '/brands' ? 'active' : ''}`}
+                onClick={() => navigate('/brands')}
+              >
+                Brands
+              </button>
+              <button
+                type="button"
+                className={`dual-sub-link ${location.pathname === '/categories/cases' ? 'active' : ''}`}
+                onClick={() => navigate('/categories/cases')}
+              >
+                Cases
+              </button>
+              <button
+                type="button"
+                className={`dual-sub-link ${location.pathname === '/categories/chargers' ? 'active' : ''}`}
+                onClick={() => navigate('/categories/chargers')}
+              >
+                Chargers
+              </button>
+              <button
+                type="button"
+                className={`dual-sub-link ${location.pathname === '/categories/power-banks' ? 'active' : ''}`}
+                onClick={() => navigate('/categories/power-banks')}
+              >
+                Power Banks
+              </button>
+              <button
+                type="button"
+                className={`dual-sub-link ${location.pathname === '/about' ? 'active' : ''}`}
+                onClick={() => navigate('/about')}
+              >
+                About Us
+              </button>
+              <button
+                type="button"
+                className={`dual-sub-link ${location.pathname === '/contact' ? 'active' : ''}`}
+                onClick={() => navigate('/contact')}
+              >
+                Contact Us
+              </button>
+              <button
+                type="button"
+                className={`dual-sub-link ${location.pathname === '/faq' ? 'active' : ''}`}
+                onClick={() => navigate('/faq')}
+              >
+                FAQ
+              </button>
+            </div>
           </div>
         </div>
       </header>
