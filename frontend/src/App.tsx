@@ -3,6 +3,7 @@ import { Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
+  Bell,
   Flame,
   GitCompareArrows,
   Heart,
@@ -46,14 +47,28 @@ import { WishlistPage } from './components/WishlistPage';
 import { LegalPage } from './components/LegalPage';
 import { ComparePage } from './components/ComparePage';
 import { CartPage } from './components/CartPage';
+import { AboutPage } from './components/AboutPage';
+import { ContactPage } from './components/ContactPage';
+import { FaqPage } from './components/FaqPage';
+import { CategoryPage } from './components/CategoryPage';
 
-type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating';
+type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating' | 'discount';
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: 'featured', label: 'Featured' },
   { value: 'price-asc', label: 'Price: Low to High' },
   { value: 'price-desc', label: 'Price: High to Low' },
   { value: 'rating', label: 'Top Rated' },
+  { value: 'discount', label: 'Biggest Discounts' },
+];
+
+const BRAND_OPTIONS = [
+  'All Brands',
+  '7 primee Armor',
+  '7 primee Power',
+  '7 primee Link',
+  '7 primee Mount',
+  '7 primee Audio',
 ];
 
 export function App() {
@@ -67,6 +82,8 @@ export function App() {
     return DEVICE_FILTERS.includes(param as DeviceFilter) ? (param as DeviceFilter) : 'All Devices';
   });
   const [search, setSearch] = useState('');
+  const [brandFilter, setBrandFilter] = useState('All Brands');
+  const [maxPrice, setMaxPrice] = useState<string>('All Prices');
   const [sort, setSort] = useState<SortOption>('featured');
 
   const [catalogProducts, setCatalogProducts] = useState<Product[]>(PRODUCTS);
@@ -159,23 +176,42 @@ export function App() {
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const priceCap =
+      maxPrice === 'Under ₹1,000'
+        ? 999
+        : maxPrice === 'Under ₹2,000'
+        ? 1999
+        : maxPrice === 'Under ₹3,000'
+        ? 2999
+        : Infinity;
+
     const list = catalogProducts.filter((p) => {
       const matchesCat = category === 'All' || p.category === category;
       const matchesDevice = device === 'All Devices' || p.devices.includes(device);
+      const matchesBrand = brandFilter === 'All Brands' || p.brand === brandFilter;
+      const matchesPrice = p.price <= priceCap;
       const matchesSearch =
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.tagline.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
+        p.brand.toLowerCase().includes(q) ||
         p.sku.toLowerCase().includes(q);
-      return matchesCat && matchesDevice && matchesSearch;
+      return matchesCat && matchesDevice && matchesBrand && matchesPrice && matchesSearch;
     });
 
     if (sort === 'price-asc') return [...list].sort((a, b) => a.price - b.price);
     if (sort === 'price-desc') return [...list].sort((a, b) => b.price - a.price);
     if (sort === 'rating') return [...list].sort((a, b) => b.rating - a.rating);
+    if (sort === 'discount') {
+      return [...list].sort((a, b) => {
+        const da = a.compareAtPrice ? (a.compareAtPrice - a.price) / a.compareAtPrice : 0;
+        const dbPct = b.compareAtPrice ? (b.compareAtPrice - b.price) / b.compareAtPrice : 0;
+        return dbPct - da;
+      });
+    }
     return list;
-  }, [category, device, search, sort]);
+  }, [catalogProducts, category, device, brandFilter, maxPrice, search, sort]);
 
   const handleToggleWishlist = (id: string) => {
     setWishlist((prev) =>
@@ -259,7 +295,15 @@ export function App() {
 
   const handleAdvanceOrderStatus = async (orderId: string) => {
     const updated = await api.advanceOrderStatus(orderId);
-    const flow: OrderRecord['status'][] = ['Confirmed', 'Packed', 'Dispatched'];
+    const flow: OrderRecord['status'][] = [
+      'Order Placed',
+      'Payment Confirmed',
+      'Processing',
+      'Packed',
+      'Shipped',
+      'Out for Delivery',
+      'Delivered',
+    ];
     setOrders((prev) =>
       prev.map((o) => {
         if (o.id !== orderId) return o;
@@ -270,11 +314,31 @@ export function App() {
     );
   };
 
+  const handleHelpfulReview = async (reviewId: string) => {
+    const updated = await api.markReviewHelpful(reviewId);
+    setReviews((prev) =>
+      prev.map((r) =>
+        r.id === reviewId ? (updated ?? { ...r, helpful: (r.helpful ?? 0) + 1 }) : r
+      )
+    );
+  };
+
+  const handleDeleteReview = async (reviewId: string) => {
+    await api.deleteReview(reviewId);
+    setReviews((prev) => prev.filter((r) => r.id !== reviewId));
+  };
+
+  const handleShareProduct = (product: Product) => {
+    const url = `${window.location.origin}${import.meta.env.BASE_URL}products/${product.id}`;
+    void navigator.clipboard?.writeText(url);
+    showToast(`Copied link for ${product.name}`);
+  };
+
   const totalCartQty = cart.reduce((sum, i) => sum + i.qty, 0);
 
   const ProductRouteWrapper = () => {
     const { id } = useParams();
-    const found = PRODUCTS.find((p) => p.id === id);
+    const found = catalogProducts.find((p) => p.id === id);
     if (!found) {
       return (
         <div className="container pdp-page">
@@ -301,9 +365,30 @@ export function App() {
           navigate('/cart');
         }}
         onAddReview={handleAddReview}
+        onHelpfulReview={handleHelpfulReview}
+        onShareProduct={handleShareProduct}
         onToggleWishlist={handleToggleWishlist}
         onToggleCompare={handleToggleCompare}
         onOpenProduct={(p) => openQuickView(p)}
+      />
+    );
+  };
+
+  const CategoryRouteWrapper = () => {
+    const { slug } = useParams();
+    const matched =
+      CATEGORIES.find((c) => c.toLowerCase().replace(/[^a-z0-9]+/g, '-') === slug) ?? 'All';
+    return (
+      <CategoryPage
+        category={matched}
+        products={catalogProducts}
+        wishlist={wishlist}
+        compareIds={compareIds}
+        onBack={() => navigate('/')}
+        onToggleWishlist={handleToggleWishlist}
+        onToggleCompare={handleToggleCompare}
+        onOpenProduct={(p) => openQuickView(p)}
+        onAddToCart={(p, sw) => handleAddToCart(p, sw)}
       />
     );
   };
@@ -351,12 +436,30 @@ export function App() {
             <a href="#best-deals" className="ref-nav-link">
               Deals
             </a>
-            <a href="#kit-builder" className="ref-nav-link">
-              Kit Builder
-            </a>
-            <a href="#footer" className="ref-nav-link">
+            <button
+              type="button"
+              className="ref-nav-link"
+              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
+              onClick={() => navigate('/about')}
+            >
+              About
+            </button>
+            <button
+              type="button"
+              className="ref-nav-link"
+              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
+              onClick={() => navigate('/contact')}
+            >
               Contact
-            </a>
+            </button>
+            <button
+              type="button"
+              className="ref-nav-link"
+              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
+              onClick={() => navigate('/faq')}
+            >
+              FAQ
+            </button>
           </nav>
 
           <div className="ref-search-wrap">
@@ -385,6 +488,22 @@ export function App() {
           </div>
 
           <div className="ref-header-icons">
+            <button
+              type="button"
+              className="ref-icon-only"
+              onClick={() =>
+                showToast(
+                  orders.length > 0
+                    ? `Order ${orders[0].id}: ${orders[0].status} · Code FESTIVE15 active`
+                    : 'Use code PRIME10 (10% off) or FESTIVE15 (15% off ₹1,999+)'
+                )
+              }
+              aria-label="Notifications"
+              title="Notifications"
+            >
+              <Bell size={17} />
+            </button>
+
             <button
               type="button"
               className="ref-icon-only"
@@ -525,12 +644,26 @@ export function App() {
               />
             )
           )}
+          <Route path="/categories/:slug" element={<CategoryRouteWrapper />} />
+          <Route
+            path="/about"
+            element={<AboutPage onBack={() => navigate('/')} onShopNow={() => navigate('/')} />}
+          />
+          <Route path="/contact" element={<ContactPage onBack={() => navigate('/')} />} />
+          <Route path="/faq" element={<FaqPage onBack={() => navigate('/')} />} />
           <Route
             path="/admin"
             element={
               <AdminDashboard
+                products={catalogProducts}
                 orders={orders}
+                reviews={reviews}
                 onAdvanceOrderStatus={handleAdvanceOrderStatus}
+                onProductCreated={(prod) => setCatalogProducts((prev) => [prod, ...prev])}
+                onProductUpdated={(prod) =>
+                  setCatalogProducts((prev) => prev.map((p) => (p.id === prod.id ? prod : p)))
+                }
+                onDeleteReview={handleDeleteReview}
                 onBack={() => navigate('/')}
               />
             }
@@ -595,6 +728,23 @@ export function App() {
                     </div>
 
                     <div className="ref-toolbar-controls">
+                      <Dropdown
+                        prefix="Brand"
+                        value={brandFilter}
+                        options={BRAND_OPTIONS.map((b) => ({ value: b, label: b }))}
+                        onChange={setBrandFilter}
+                        ariaLabel="Filter by brand"
+                      />
+                      <Dropdown
+                        prefix="Price"
+                        value={maxPrice}
+                        options={['All Prices', 'Under ₹1,000', 'Under ₹2,000', 'Under ₹3,000'].map((p) => ({
+                          value: p,
+                          label: p,
+                        }))}
+                        onChange={setMaxPrice}
+                        ariaLabel="Filter by price"
+                      />
                       <Dropdown
                         prefix="Device"
                         value={device}
@@ -705,9 +855,16 @@ export function App() {
               <h4>Shop</h4>
               <div className="ref-footer-links">
                 {CATEGORIES.slice(1).map((c) => (
-                  <a key={c} href="#catalog" onClick={() => setCategory(c)}>
+                  <button
+                    key={c}
+                    type="button"
+                    className="footer-link-btn"
+                    onClick={() =>
+                      navigate(`/categories/${c.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`)
+                    }
+                  >
                     {c}
-                  </a>
+                  </button>
                 ))}
               </div>
             </div>
@@ -743,6 +900,27 @@ export function App() {
                 </button>
                 <button type="button" className="footer-link-btn" onClick={() => navigate('/legal/cookies')}>
                   Cookie Policy
+                </button>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => navigate('/about')}
+                >
+                  About Us
+                </button>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => navigate('/contact')}
+                >
+                  Contact Support
+                </button>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => navigate('/faq')}
+                >
+                  FAQ
                 </button>
                 <button
                   type="button"

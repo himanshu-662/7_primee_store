@@ -78,7 +78,7 @@ export const CartDrawer: React.FC<Props> = ({
       customerName: customerName || 'Guest',
       customerEmail: customerEmail || 'you@example.com',
       total,
-      status: 'Confirmed',
+      status: paymentMethod === 'COD' ? 'Order Placed' : 'Payment Confirmed',
       items: items.map((i) => ({
         productId: i.product.id,
         name: i.product.name,

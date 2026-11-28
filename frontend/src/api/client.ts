@@ -1,5 +1,11 @@
 import type { Product } from '../data/products';
-import type { OrderRecord, ProductReview } from '../types/store';
+import type {
+  AuditLogRecord,
+  CouponRecord,
+  OrderRecord,
+  ProductReview,
+  SupportTicketRecord,
+} from '../types/store';
 import type { UserProfile } from '../components/AccountModal';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
@@ -23,6 +29,28 @@ export const api = {
     return data?.products ?? null;
   },
 
+  async createProduct(payload: {
+    name: string;
+    category: string;
+    price: number;
+    brand: string;
+    tagline: string;
+  }) {
+    const data = await request<{ product: Product }>('/products', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return data?.product ?? null;
+  },
+
+  async updateProduct(id: string, payload: { inStock?: boolean; price?: number }) {
+    const data = await request<{ product: Product }>(`/products/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+    return data?.product ?? null;
+  },
+
   async getReviews() {
     const data = await request<{ reviews: ProductReview[] }>('/reviews');
     return data?.reviews ?? null;
@@ -37,6 +65,17 @@ export const api = {
       body: JSON.stringify(payload),
     });
     return data?.review ?? null;
+  },
+
+  async markReviewHelpful(reviewId: string) {
+    const data = await request<{ review: ProductReview }>(`/reviews/${reviewId}/helpful`, {
+      method: 'POST',
+    });
+    return data?.review ?? null;
+  },
+
+  async deleteReview(reviewId: string) {
+    return request<{ deleted: boolean }>(`/reviews/${reviewId}`, { method: 'DELETE' });
   },
 
   async login(name: string, email: string) {
@@ -80,6 +119,42 @@ export const api = {
       method: 'PATCH',
     });
     return data?.order ?? null;
+  },
+
+  async getCoupons() {
+    const data = await request<{ coupons: CouponRecord[] }>('/coupons');
+    return data?.coupons ?? null;
+  },
+
+  async createCoupon(payload: { code: string; discountPct: number; minSubtotal: number }) {
+    const data = await request<{ coupon: CouponRecord }>('/coupons', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return data?.coupon ?? null;
+  },
+
+  async getTickets() {
+    const data = await request<{ tickets: SupportTicketRecord[] }>('/tickets');
+    return data?.tickets ?? null;
+  },
+
+  async createTicket(payload: {
+    name: string;
+    email: string;
+    topic: string;
+    message: string;
+  }) {
+    const data = await request<{ ticket: SupportTicketRecord }>('/tickets', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return data?.ticket ?? null;
+  },
+
+  async getAuditLogs() {
+    const data = await request<{ auditLogs: AuditLogRecord[] }>('/audit-logs');
+    return data?.auditLogs ?? null;
   },
 
   async subscribeNewsletter(email: string) {

@@ -10,7 +10,15 @@ interface Props {
   onClose: () => void;
 }
 
-const STAGES: OrderRecord['status'][] = ['Confirmed', 'Packed', 'Dispatched'];
+const STAGES: OrderRecord['status'][] = [
+  'Order Placed',
+  'Payment Confirmed',
+  'Processing',
+  'Packed',
+  'Shipped',
+  'Out for Delivery',
+  'Delivered',
+];
 
 export const OrdersModal: React.FC<Props> = ({ isOpen, orders, onClose }) => {
   return (

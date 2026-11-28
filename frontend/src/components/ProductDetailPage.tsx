@@ -5,9 +5,11 @@ import {
   Check,
   ChevronDown,
   MapPin,
+  Share2,
   ShieldCheck,
   ShoppingCart,
   Star,
+  ThumbsUp,
   Truck,
   Zap,
 } from 'lucide-react';
@@ -26,6 +28,8 @@ interface Props {
   onAddToCart: (product: Product, swatch: Swatch, device: string, qty: number) => void;
   onBuyNow: (product: Product, swatch: Swatch, device: string, qty: number) => void;
   onAddReview: (review: Omit<ProductReview, 'id' | 'createdAt'>) => void;
+  onHelpfulReview: (reviewId: string) => void;
+  onShareProduct: (product: Product) => void;
   onToggleWishlist: (id: string) => void;
   onToggleCompare: (id: string) => void;
   onOpenProduct: (product: Product, swatch: Swatch) => void;
@@ -55,6 +59,8 @@ export const ProductDetailPage: React.FC<Props> = ({
   onAddToCart,
   onBuyNow,
   onAddReview,
+  onHelpfulReview,
+  onShareProduct,
   onToggleWishlist,
   onToggleCompare,
   onOpenProduct,
@@ -184,10 +190,21 @@ export const ProductDetailPage: React.FC<Props> = ({
         <div className="pdp-info">
           <div className="card-meta">
             <span>{product.brand} · {product.category} · SKU {product.sku}</span>
-            <span className="card-rating">
-              <Star size={13} fill="#FACC15" color="#FACC15" />
-              {product.rating.toFixed(1)} ({product.reviewCount + productReviews.length} reviews)
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span className="card-rating">
+                <Star size={13} fill="#FACC15" color="#FACC15" />
+                {product.rating.toFixed(1)} ({product.reviewCount + productReviews.length} reviews)
+              </span>
+              <button
+                type="button"
+                className="btn-glass"
+                style={{ height: 28, padding: '0 10px', fontSize: 11 }}
+                onClick={() => onShareProduct(product)}
+              >
+                <Share2 size={12} />
+                <span>Share</span>
+              </button>
+            </div>
           </div>
 
           <h1 className="pdp-title">{product.name}</h1>
@@ -338,9 +355,17 @@ export const ProductDetailPage: React.FC<Props> = ({
                     </span>
                   </div>
                   <span style={{ fontSize: 11, color: 'var(--ink-muted)' }}>
-                    {rev.device} · {rev.createdAt}
+                    {rev.device} · {rev.createdAt} · Verified Buyer
                   </span>
-                  <p style={{ margin: '4px 0 0', fontSize: 13 }}>{rev.comment}</p>
+                  <p style={{ margin: '4px 0 8px', fontSize: 13 }}>{rev.comment}</p>
+                  <button
+                    type="button"
+                    className="cmd-chip"
+                    onClick={() => onHelpfulReview(rev.id)}
+                  >
+                    <ThumbsUp size={11} style={{ marginRight: 4 }} />
+                    Helpful ({rev.helpful ?? 0})
+                  </button>
                 </div>
               ))
             )}

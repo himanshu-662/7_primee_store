@@ -1,6 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Award, CheckCircle2, LogOut, MapPin, Package, Plus, User } from 'lucide-react';
-import type { OrderRecord } from '../types/store';
+import {
+  ArrowLeft,
+  Award,
+  CheckCircle2,
+  Download,
+  LogOut,
+  MapPin,
+  Package,
+  Plus,
+  User,
+} from 'lucide-react';
+import type { OrderRecord, OrderStatus } from '../types/store';
 import type { UserProfile } from './AccountModal';
 import { formatINR } from '../utils/currency';
 
@@ -13,7 +23,39 @@ interface Props {
   onAddAddress: (addr: string) => void;
 }
 
-const STAGES = ['Confirmed', 'Packed', 'Dispatched'];
+const STAGES: OrderStatus[] = [
+  'Order Placed',
+  'Payment Confirmed',
+  'Processing',
+  'Packed',
+  'Shipped',
+  'Out for Delivery',
+  'Delivered',
+];
+
+function downloadInvoice(order: OrderRecord) {
+  const lines = [
+    '7 PRIMEE — TAX INVOICE',
+    `Order ID: ${order.id}`,
+    `Date: ${order.createdAt}`,
+    `Customer: ${order.customerName} (${order.customerEmail})`,
+    `Payment: ${order.paymentMethod ?? 'UPI'}`,
+    `Status: ${order.status}`,
+    '----------------------------------------',
+    ...order.items.map(
+      (i) => `${i.qty}x ${i.name} [${i.swatchName} / ${i.device}] - ${formatINR(i.price * i.qty)}`
+    ),
+    '----------------------------------------',
+    `Total Paid: ${formatINR(order.total)}`,
+  ];
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${order.id}-invoice.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 export const AccountPage: React.FC<Props> = ({
   user,
@@ -59,7 +101,7 @@ export const AccountPage: React.FC<Props> = ({
                 {user ? user.name : 'Sign In to 7 primee'}
               </h1>
               <span style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
-                {user ? user.email : 'Access saved addresses, rewards, and order tracking'}
+                {user ? user.email : 'Access saved addresses, rewards, and 7-stage order tracking'}
               </span>
             </div>
           </div>
@@ -134,17 +176,28 @@ export const AccountPage: React.FC<Props> = ({
                   </div>
                 ) : (
                   orders.map((order) => {
-                    const stageIdx = STAGES.indexOf(order.status);
+                    const stageIdx = Math.max(0, STAGES.indexOf(order.status));
                     return (
                       <div key={order.id} className="order-card">
                         <div className="order-card-head">
                           <div>
                             <strong>{order.id}</strong>
                             <span style={{ fontSize: 12, color: 'var(--ink-muted)', display: 'block' }}>
-                              {order.createdAt}
+                              {order.createdAt} · {order.paymentMethod ?? 'UPI'}
                             </span>
                           </div>
-                          <span className="ref-price">{formatINR(order.total)}</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <span className="ref-price">{formatINR(order.total)}</span>
+                            <button
+                              type="button"
+                              className="btn-glass"
+                              style={{ height: 30, fontSize: 12 }}
+                              onClick={() => downloadInvoice(order)}
+                            >
+                              <Download size={12} style={{ marginRight: 5 }} />
+                              Invoice
+                            </button>
+                          </div>
                         </div>
                         <div className="order-stages">
                           {STAGES.map((stage, i) => (
@@ -203,7 +256,7 @@ export const AccountPage: React.FC<Props> = ({
                     </div>
                   </div>
                   <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-muted)' }}>
-                    Use code <strong>PRIME10</strong> at checkout for 10% off your order.
+                    Use code <strong>PRIME10</strong> or <strong>FESTIVE15</strong> (orders ₹1,999+) at checkout.
                   </p>
                 </div>
               )}
