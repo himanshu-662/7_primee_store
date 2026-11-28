@@ -25,6 +25,7 @@ import {
 } from './data/products';
 import type { OrderRecord, ProductReview, RecentlyViewedEntry } from './types/store';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { api } from './api/client';
 import { ProductCard } from './components/ProductCard';
 import { type CartItem } from './components/CartDrawer';
 import { BentoHero } from './components/BentoHero';
@@ -68,6 +69,7 @@ export function App() {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<SortOption>('featured');
 
+  const [catalogProducts, setCatalogProducts] = useState<Product[]>(PRODUCTS);
   const [wishlist, setWishlist] = useLocalStorage<string[]>('7primee_wishlist', []);
   const [cart, setCart] = useLocalStorage<CartItem[]>('7primee_cart', []);
   const [orders, setOrders] = useLocalStorage<OrderRecord[]>('7primee_orders', []);
@@ -77,6 +79,19 @@ export function App() {
   const [theme, setTheme] = useLocalStorage<'dark' | 'light'>('7primee_theme', 'dark');
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const navigate = useNavigate();
+
+  // Hydrate catalog, reviews, and orders from backend API when available
+  useEffect(() => {
+    void api.getProducts().then((remote) => {
+      if (remote && remote.length > 0) setCatalogProducts(remote);
+    });
+    void api.getReviews().then((remote) => {
+      if (remote && remote.length > 0) setReviews(remote);
+    });
+    void api.getOrders().then((remote) => {
+      if (remote && remote.length > 0) setOrders(remote);
+    });
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -138,13 +153,13 @@ export function App() {
   );
 
   const bestDeals = useMemo(() => {
-    const deals = PRODUCTS.filter((p) => p.compareAtPrice || p.badge);
+    const deals = catalogProducts.filter((p) => p.compareAtPrice || p.badge);
     return deals.slice(0, 4);
-  }, []);
+  }, [catalogProducts]);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = PRODUCTS.filter((p) => {
+    const list = catalogProducts.filter((p) => {
       const matchesCat = category === 'All' || p.category === category;
       const matchesDevice = device === 'All Devices' || p.devices.includes(device);
       const matchesSearch =
@@ -227,8 +242,9 @@ export function App() {
     setCart((prev) => prev.filter((i) => i.key !== key));
   };
 
-  const handleAddReview = (review: Omit<ProductReview, 'id' | 'createdAt'>) => {
-    const newRev: ProductReview = {
+  const handleAddReview = async (review: Omit<ProductReview, 'id' | 'createdAt'>) => {
+    const created = await api.createReview(review.productId, review);
+    const newRev: ProductReview = created ?? {
       ...review,
       id: `rev-${Date.now()}`,
       createdAt: new Date().toLocaleDateString('en-US', {
@@ -241,11 +257,13 @@ export function App() {
     showToast('Review posted');
   };
 
-  const handleAdvanceOrderStatus = (orderId: string) => {
+  const handleAdvanceOrderStatus = async (orderId: string) => {
+    const updated = await api.advanceOrderStatus(orderId);
     const flow: OrderRecord['status'][] = ['Confirmed', 'Packed', 'Dispatched'];
     setOrders((prev) =>
       prev.map((o) => {
         if (o.id !== orderId) return o;
+        if (updated) return updated;
         const nextIdx = Math.min(flow.length - 1, flow.indexOf(o.status) + 1);
         return { ...o, status: flow[nextIdx] };
       })
@@ -433,13 +451,23 @@ export function App() {
                 user={user}
                 orders={orders}
                 onBack={() => navigate('/')}
-                onLogin={(profile) => setUser(profile)}
+                onLogin={async (profile) => {
+                  const remoteUser = await api.login(profile.name, profile.email);
+                  setUser(remoteUser ?? profile);
+                }}
                 onLogout={() => setUser(null)}
-                onAddAddress={(addr) =>
+                onAddAddress={async (addr) => {
+                  if (user?.email) {
+                    const remoteUser = await api.addAddress(user.email, addr);
+                    if (remoteUser) {
+                      setUser(remoteUser);
+                      return;
+                    }
+                  }
                   setUser((prev) =>
                     prev ? { ...prev, addresses: [...prev.addresses, addr] } : prev
-                  )
-                }
+                  );
+                }}
               />
             }
           />
@@ -652,8 +680,9 @@ export function App() {
               ) : (
                 <form
                   className="ref-newsletter-form"
-                  onSubmit={(e) => {
+                  onSubmit={async (e) => {
                     e.preventDefault();
+                    await api.subscribeNewsletter(newsletterEmail);
                     setSubscribed(true);
                   }}
                 >

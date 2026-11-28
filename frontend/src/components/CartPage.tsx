@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle2, ShoppingBag, Trash2 } from 'lucide-react';
 import type { CartItem } from './CartDrawer';
 import type { OrderRecord } from '../types/store';
 import { formatINR, FREE_SHIPPING_INR, SHIPPING_FEE_INR } from '../utils/currency';
+import { api } from '../api/client';
 import { ProductIllustration } from './ProductIllustration';
 
 interface Props {
@@ -55,30 +56,45 @@ export const CartPage: React.FC<Props> = ({
     }
   };
 
-  const handlePlaceOrder = (e: React.FormEvent) => {
+  const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    const id = `7P-${Math.floor(100000 + Math.random() * 900000)}`;
-    setOrderId(id);
-    onOrderPlaced({
-      id,
-      createdAt: new Date().toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      }),
+    const remoteOrder = await api.createOrder({
       customerName: customerName || 'Guest',
       customerEmail: customerEmail || 'you@example.com',
-      total,
-      status: 'Confirmed',
+      paymentMethod,
+      promoCode: promoApplied ? 'PRIME10' : undefined,
       items: items.map((i) => ({
         productId: i.product.id,
-        name: i.product.name,
         swatchName: i.swatch.name,
         device: i.device,
         qty: i.qty,
-        price: i.product.price,
       })),
     });
+
+    const id = remoteOrder?.id ?? `7P-${Math.floor(100000 + Math.random() * 900000)}`;
+    setOrderId(id);
+    onOrderPlaced(
+      remoteOrder ?? {
+        id,
+        createdAt: new Date().toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        }),
+        customerName: customerName || 'Guest',
+        customerEmail: customerEmail || 'you@example.com',
+        total,
+        status: 'Confirmed',
+        items: items.map((i) => ({
+          productId: i.product.id,
+          name: i.product.name,
+          swatchName: i.swatch.name,
+          device: i.device,
+          qty: i.qty,
+          price: i.product.price,
+        })),
+      }
+    );
     setCheckoutStep('confirmed');
     onClearCart();
   };
