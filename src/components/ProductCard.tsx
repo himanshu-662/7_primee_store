@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { GitCompareArrows, Heart, ShoppingCart, Star } from 'lucide-react';
 import type { Product, Swatch } from '../data/products';
+import { formatINR } from '../utils/currency';
 import { ProductIllustration } from './ProductIllustration';
 import { TiltCard } from './TiltCard';
 
@@ -126,9 +127,9 @@ export const ProductCard: React.FC<Props> = ({
 
             <div className="ref-price-row">
               {product.compareAtPrice && (
-                <span className="ref-compare">${product.compareAtPrice}</span>
+                <span className="ref-compare">{formatINR(product.compareAtPrice)}</span>
               )}
-              <span className="ref-price">${product.price}</span>
+              <span className="ref-price">{formatINR(product.price)}</span>
             </div>
           </div>
 

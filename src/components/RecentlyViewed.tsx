@@ -2,6 +2,7 @@ import React from 'react';
 import { Clock } from 'lucide-react';
 import type { Product, Swatch } from '../data/products';
 import type { RecentlyViewedEntry } from '../types/store';
+import { formatINR } from '../utils/currency';
 import { ProductIllustration } from './ProductIllustration';
 
 interface Props {
@@ -37,7 +38,7 @@ export const RecentlyViewed: React.FC<Props> = ({ items, onQuickView }) => {
             <div className="recent-info">
               <strong>{product.name}</strong>
               <span className="ref-price" style={{ fontSize: 13 }}>
-                ${product.price}
+                {formatINR(product.price)}
               </span>
             </div>
           </button>

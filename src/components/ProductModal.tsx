@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Check, Star, X } from 'lucide-react';
 import type { Product, Swatch } from '../data/products';
 import type { ProductReview } from '../types/store';
+import { formatINR } from '../utils/currency';
 import { ProductIllustration } from './ProductIllustration';
 import { ShimmerButton } from './ShimmerButton';
 
@@ -95,9 +96,9 @@ export const ProductModal: React.FC<Props> = ({
           <h2 style={{ margin: 0, fontSize: 22, letterSpacing: '-0.02em' }}>{product.name}</h2>
 
           <div className="price-wrap">
-            <span className="price" style={{ fontSize: 22 }}>${product.price}</span>
+            <span className="price" style={{ fontSize: 22 }}>{formatINR(product.price)}</span>
             {product.compareAtPrice && (
-              <span className="compare-price">${product.compareAtPrice}</span>
+              <span className="compare-price">{formatINR(product.compareAtPrice)}</span>
             )}
           </div>
 
@@ -248,7 +249,7 @@ export const ProductModal: React.FC<Props> = ({
               }}
             >
               <Check size={16} />
-              <span>Add to Bag — ${(product.price * qty).toFixed(0)}</span>
+              <span>Add to Bag — {formatINR(product.price * qty)}</span>
             </ShimmerButton>
           </div>
         </div>

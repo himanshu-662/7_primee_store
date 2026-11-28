@@ -2,6 +2,7 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ShoppingCart, Star, X } from 'lucide-react';
 import type { Product, Swatch } from '../data/products';
+import { formatINR } from '../utils/currency';
 import { ProductIllustration } from './ProductIllustration';
 
 interface Props {
@@ -45,7 +46,7 @@ export const CompareModal: React.FC<Props> = ({
               <div>
                 <h2 style={{ margin: 0, fontSize: 20 }}>Spec Comparison</h2>
                 <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
-                  Comparing {products.length} of 3 max items
+                  Comparing {products.length} of 4 max items
                 </span>
               </div>
               <button
@@ -86,7 +87,7 @@ export const CompareModal: React.FC<Props> = ({
                       />
                     </div>
                     <strong style={{ fontSize: 13 }}>{p.name}</strong>
-                    <span className="ref-price">${p.price}</span>
+                    <span className="ref-price">{formatINR(p.price)}</span>
                     <button
                       type="button"
                       className="ref-add-cart-btn"

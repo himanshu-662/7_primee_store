@@ -1,12 +1,31 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Search, X } from 'lucide-react';
+import { ArrowRight, Clock, Search, TrendingUp, X } from 'lucide-react';
 import { PRODUCTS, type Product, type Swatch } from '../data/products';
+import { formatINR } from '../utils/currency';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
   onSelectProduct: (product: Product, swatch: Swatch) => void;
+}
+
+const POPULAR_TERMS = ['65W GaN', 'MagLock', 'Qi2', '240W Cable', 'Earbuds', 'Car Mount'];
+
+function fuzzyMatch(text: string, query: string): boolean {
+  const hay = text.toLowerCase();
+  const needle = query.toLowerCase().trim();
+  if (!needle) return true;
+  if (hay.includes(needle)) return true;
+
+  // Subsequence tolerance for minor typos (e.g. "chrgr" -> "charger")
+  let i = 0;
+  for (const ch of hay) {
+    if (ch === needle[i]) i++;
+    if (i === needle.length) return true;
+  }
+  return false;
 }
 
 export const CommandSearchModal: React.FC<Props> = ({
@@ -15,6 +34,7 @@ export const CommandSearchModal: React.FC<Props> = ({
   onSelectProduct,
 }) => {
   const [query, setQuery] = useState('');
+  const [recentTerms, setRecentTerms] = useLocalStorage<string[]>('7primee_search_history', []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -27,16 +47,26 @@ export const CommandSearchModal: React.FC<Props> = ({
   }, [isOpen, onClose]);
 
   const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = query.trim();
     if (!q) return PRODUCTS.slice(0, 6);
     return PRODUCTS.filter(
       (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q) ||
-        p.tagline.toLowerCase().includes(q) ||
-        p.sku.toLowerCase().includes(q)
+        fuzzyMatch(p.name, q) ||
+        fuzzyMatch(p.category, q) ||
+        fuzzyMatch(p.brand, q) ||
+        fuzzyMatch(p.tagline, q) ||
+        fuzzyMatch(p.sku, q)
     ).slice(0, 8);
   }, [query]);
+
+  const handleSelect = (p: Product) => {
+    const term = query.trim();
+    if (term) {
+      setRecentTerms((prev) => [term, ...prev.filter((t) => t !== term)].slice(0, 5));
+    }
+    onSelectProduct(p, p.swatches[0]);
+    onClose();
+  };
 
   return (
     <AnimatePresence>
@@ -66,7 +96,7 @@ export const CommandSearchModal: React.FC<Props> = ({
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Jump to a case, 65W GaN charger, Qi2 bank, or SKU..."
+                placeholder="Search by product, brand, category, or SKU (typo-tolerant)..."
                 aria-label="Command search"
               />
               <button type="button" className="cmd-close" onClick={onClose} aria-label="Close">
@@ -74,28 +104,64 @@ export const CommandSearchModal: React.FC<Props> = ({
               </button>
             </div>
 
+            {!query.trim() && (
+              <div className="cmd-chips-bar">
+                {recentTerms.length > 0 && (
+                  <div className="cmd-chip-group">
+                    <span className="cmd-chip-label">
+                      <Clock size={11} /> Recent
+                    </span>
+                    {recentTerms.map((term) => (
+                      <button
+                        key={term}
+                        type="button"
+                        className="cmd-chip"
+                        onClick={() => setQuery(term)}
+                      >
+                        {term}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="cmd-chip-group">
+                  <span className="cmd-chip-label">
+                    <TrendingUp size={11} /> Popular
+                  </span>
+                  {POPULAR_TERMS.map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      className="cmd-chip"
+                      onClick={() => setQuery(term)}
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="cmd-results">
               {matches.length === 0 ? (
-                <div className="cmd-empty">No matching gear found.</div>
+                <div className="cmd-empty">
+                  No exact matches — try searching &ldquo;GaN&rdquo;, &ldquo;Aramid&rdquo;, or &ldquo;Qi2&rdquo;.
+                </div>
               ) : (
                 matches.map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     className="cmd-item"
-                    onClick={() => {
-                      onSelectProduct(p, p.swatches[0]);
-                      onClose();
-                    }}
+                    onClick={() => handleSelect(p)}
                   >
                     <div>
                       <strong>{p.name}</strong>
                       <span>
-                        {p.category} · {p.tagline}
+                        {p.brand} · {p.category} · {p.tagline}
                       </span>
                     </div>
                     <div className="cmd-item-right">
-                      <span className="ref-price">${p.price}</span>
+                      <span className="ref-price">{formatINR(p.price)}</span>
                       <ArrowRight size={14} color="#9CA3AF" />
                     </div>
                   </button>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, PackagePlus } from 'lucide-react';
 import { PRODUCTS, type Product, type Swatch } from '../data/products';
+import { formatINR } from '../utils/currency';
 import { ProductIllustration } from './ProductIllustration';
 
 interface Props {
@@ -45,13 +46,13 @@ export const BundleBuilder: React.FC<Props> = ({ onAddKit }) => {
 
           <div className="kit-summary-box">
             <div className="kit-price-line">
-              <span className="ref-compare">${regularTotal}</span>
+              <span className="ref-compare">{formatINR(regularTotal)}</span>
               <span className="ref-price" style={{ fontSize: 24 }}>
-                ${kitPrice}
+                {formatINR(kitPrice)}
               </span>
             </div>
             <span style={{ fontSize: 12, color: '#22C55E', fontWeight: 600 }}>
-              You save ${savings}
+              You save {formatINR(savings)}
             </span>
             <button
               type="button"
@@ -95,7 +96,7 @@ export const BundleBuilder: React.FC<Props> = ({ onAddKit }) => {
                       <div className="kit-option-meta">
                         <strong>{item.name}</strong>
                         <span className="ref-price" style={{ fontSize: 12 }}>
-                          ${item.price}
+                          {formatINR(item.price)}
                         </span>
                       </div>
                       {isSelected && (

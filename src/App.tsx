@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   Flame,
   GitCompareArrows,
   Heart,
+  Moon,
   Search,
   ShoppingCart,
+  Sun,
   User,
   X,
   Zap,
@@ -35,10 +38,11 @@ import { WishlistDrawer } from './components/WishlistDrawer';
 import { CompareModal } from './components/CompareModal';
 import { RecentlyViewed } from './components/RecentlyViewed';
 import { BundleBuilder } from './components/BundleBuilder';
-import { OrdersModal } from './components/OrdersModal';
-import { AiAssistantWidget } from './components/AiAssistantWidget';
-import { CompatibilityModal } from './components/CompatibilityModal';
-import { AdminDashboardModal } from './components/AdminDashboardModal';
+import { MegaMenu } from './components/MegaMenu';
+import { ProductDetailPage } from './components/ProductDetailPage';
+import { AccountModal, type UserProfile } from './components/AccountModal';
+import { AdminDashboard } from './components/AdminDashboard';
+import { AIAssistantDrawer } from './components/AIAssistantDrawer';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating';
 
@@ -67,14 +71,19 @@ export function App() {
   const [orders, setOrders] = useLocalStorage<OrderRecord[]>('7primee_orders', []);
   const [reviews, setReviews] = useLocalStorage<ProductReview[]>('7primee_reviews', []);
   const [recentIds, setRecentIds] = useLocalStorage<string[]>('7primee_recent', []);
+  const [user, setUser] = useLocalStorage<UserProfile | null>('7primee_user', null);
+  const [theme, setTheme] = useLocalStorage<'dark' | 'light'>('7primee_theme', 'dark');
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [isOrdersOpen, setIsOrdersOpen] = useState(false);
-  const [isCompatOpen, setIsCompatOpen] = useState(false);
-  const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isCmdOpen, setIsCmdOpen] = useState(false);
   const [legalPage, setLegalPage] = useState<LegalPageId | null>(null);
 
@@ -171,8 +180,8 @@ export function App() {
   const handleToggleCompare = (id: string) => {
     setCompareIds((prev) => {
       if (prev.includes(id)) return prev.filter((item) => item !== id);
-      if (prev.length >= 3) {
-        showToast('You can compare up to 3 products at a time');
+      if (prev.length >= 4) {
+        showToast('You can compare up to 4 products at a time');
         return prev;
       }
       return [...prev, id];
@@ -241,7 +250,40 @@ export function App() {
     showToast('Review posted');
   };
 
+  const handleAdvanceOrderStatus = (orderId: string) => {
+    const flow: OrderRecord['status'][] = ['Confirmed', 'Packed', 'Dispatched'];
+    setOrders((prev) =>
+      prev.map((o) => {
+        if (o.id !== orderId) return o;
+        const nextIdx = Math.min(flow.length - 1, flow.indexOf(o.status) + 1);
+        return { ...o, status: flow[nextIdx] };
+      })
+    );
+  };
+
   const totalCartQty = cart.reduce((sum, i) => sum + i.qty, 0);
+
+  const ProductRouteWrapper = () => {
+    const { id } = useParams();
+    const found = PRODUCTS.find((p) => p.id === id) ?? PRODUCTS[0];
+    return (
+      <ProductDetailPage
+        product={found}
+        reviews={reviews}
+        wishlist={wishlist}
+        compareIds={compareIds}
+        onBack={() => navigate('/')}
+        onAddToCart={handleAddToCart}
+        onBuyNow={(p, sw, dev, q) => {
+          handleAddToCart(p, sw, dev, q);
+          setIsCartOpen(true);
+        }}
+        onToggleWishlist={handleToggleWishlist}
+        onToggleCompare={handleToggleCompare}
+        onOpenProduct={(p) => navigate(`/products/${p.id}`)}
+      />
+    );
+  };
 
   return (
     <div className="app-shell">
@@ -250,7 +292,7 @@ export function App() {
           <div className="ref-announcement-inner">
             <span>
               <Zap size={13} fill="#FACC15" color="#FACC15" style={{ verticalAlign: '-2px' }} />{' '}
-              Free Shipping on orders above $50 &nbsp;|&nbsp; 7-Day Easy Returns &nbsp;|&nbsp; Code{' '}
+              Free Shipping on orders above ₹499 &nbsp;|&nbsp; 7-Day Easy Returns &nbsp;|&nbsp; Code{' '}
               <strong>PRIME10</strong> for 10% Off
             </span>
           </div>
@@ -277,15 +319,10 @@ export function App() {
               Home
             </a>
 
-            <Dropdown
-              prefix="Categories"
-              value={category}
-              options={CATEGORIES.map((c) => ({ value: c, label: c }))}
-              onChange={(cat) => {
-                setCategory(cat);
-                document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              ariaLabel="Select category"
+            <MegaMenu
+              activeCategory={category}
+              onSelectCategory={setCategory}
+              onSelectDevice={setDevice}
             />
 
             <a href="#best-deals" className="ref-nav-link">
@@ -328,6 +365,16 @@ export function App() {
             <button
               type="button"
               className="ref-icon-only"
+              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              aria-label="Toggle theme"
+              title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            >
+              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+
+            <button
+              type="button"
+              className="ref-icon-only"
               onClick={() => setIsOrdersOpen(true)}
               aria-label="Your orders"
               title="Your Orders"
@@ -362,131 +409,146 @@ export function App() {
       </header>
 
       <main id="top">
-        <BentoHero
-          activeCategory={category}
-          onSelectCategory={setCategory}
-          onQuickView={openQuickView}
-        />
-
-        <section id="best-deals" className="container ref-deals-section">
-          <div className="ref-deals-header">
-            <div>
-              <div className="ref-deals-title-row">
-                <Flame size={22} fill="#FF5A2C" color="#FF5A2C" />
-                <h2>Best Deals</h2>
-              </div>
-              <p>Grab the top-rated gear before stock runs out.</p>
-            </div>
-
-            <a href="#catalog" className="ref-view-all" onClick={() => setCategory('All')}>
-              <span>View All Deals</span>
-              <ArrowRight size={15} />
-            </a>
-          </div>
-
-          <div className="ref-deals-layout">
-            <div className="ref-deals-grid">
-              {bestDeals.map((product, index) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  index={index}
-                  isWishlisted={wishlist.includes(product.id)}
-                  isCompared={compareIds.includes(product.id)}
-                  onToggleWishlist={handleToggleWishlist}
-                  onToggleCompare={handleToggleCompare}
+        <Routes>
+          <Route
+            path="/products/:id"
+            element={<ProductRouteWrapper />}
+          />
+          <Route
+            path="/admin"
+            element={
+              <AdminDashboard
+                orders={orders}
+                onAdvanceOrderStatus={handleAdvanceOrderStatus}
+                onBack={() => navigate('/')}
+              />
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <>
+                <BentoHero
+                  activeCategory={category}
+                  onSelectCategory={setCategory}
                   onQuickView={openQuickView}
-                  onAddToCart={(p, sw) => handleAddToCart(p, sw)}
                 />
-              ))}
-            </div>
 
-            <NewLaunchSlider
-              onExploreCategory={setCategory}
-              onQuickView={openQuickView}
-            />
-          </div>
-        </section>
+                <section id="best-deals" className="container ref-deals-section">
+                  <div className="ref-deals-header">
+                    <div>
+                      <div className="ref-deals-title-row">
+                        <Flame size={22} fill="#FF5A2C" color="#FF5A2C" />
+                        <h2>Best Deals</h2>
+                      </div>
+                      <p>Grab the top-rated gear before stock runs out.</p>
+                    </div>
 
-        <section id="catalog" className="container ref-catalog-section">
-          <div className="ref-catalog-toolbar">
-            <div>
-              <h2 style={{ margin: '0 0 4px', fontSize: 24 }}>All Accessories</h2>
-              <span style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
-                Showing {filteredProducts.length} items
-              </span>
-            </div>
+                    <a href="#catalog" className="ref-view-all" onClick={() => setCategory('All')}>
+                      <span>View All Deals</span>
+                      <ArrowRight size={15} />
+                    </a>
+                  </div>
 
-            <div className="ref-toolbar-controls">
-              <button
-                type="button"
-                className="btn-glass"
-                style={{ height: 36, fontSize: 12 }}
-                onClick={() => setIsCompatOpen(true)}
-              >
-                Device Fit Finder
-              </button>
-              <Dropdown
-                prefix="Device"
-                value={device}
-                options={DEVICE_FILTERS.map((d) => ({ value: d, label: d }))}
-                onChange={setDevice}
-                ariaLabel="Filter by device"
-              />
-              <Dropdown
-                prefix="Sort"
-                value={sort}
-                options={SORT_OPTIONS}
-                onChange={setSort}
-                ariaLabel="Sort products"
-              />
-            </div>
-          </div>
+                  <div className="ref-deals-layout">
+                    <div className="ref-deals-grid">
+                      {bestDeals.map((product, index) => (
+                        <ProductCard
+                          key={product.id}
+                          product={product}
+                          index={index}
+                          isWishlisted={wishlist.includes(product.id)}
+                          isCompared={compareIds.includes(product.id)}
+                          onToggleWishlist={handleToggleWishlist}
+                          onToggleCompare={handleToggleCompare}
+                          onQuickView={(p) => navigate(`/products/${p.id}`)}
+                          onAddToCart={(p, sw) => handleAddToCart(p, sw)}
+                        />
+                      ))}
+                    </div>
 
-          {filteredProducts.length === 0 ? (
-            <div className="ref-empty">
-              <h3>No matching accessories</h3>
-              <p>Try clearing your search or switching back to All Devices.</p>
-              <button
-                type="button"
-                className="ref-cta-btn"
-                onClick={() => {
-                  setCategory('All');
-                  setDevice('All Devices');
-                  setSearch('');
-                }}
-              >
-                Reset Filters
-              </button>
-            </div>
-          ) : (
-            <motion.div layout className="ref-product-grid">
-              <AnimatePresence mode="popLayout">
-                {filteredProducts.map((product, index) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    index={index}
-                    isWishlisted={wishlist.includes(product.id)}
-                    isCompared={compareIds.includes(product.id)}
-                    onToggleWishlist={handleToggleWishlist}
-                    onToggleCompare={handleToggleCompare}
-                    onQuickView={openQuickView}
-                    onAddToCart={(p, sw) => handleAddToCart(p, sw)}
-                  />
-                ))}
-              </AnimatePresence>
-            </motion.div>
-          )}
-        </section>
+                    <NewLaunchSlider
+                      onExploreCategory={setCategory}
+                      onQuickView={openQuickView}
+                    />
+                  </div>
+                </section>
 
-        <div id="kit-builder">
-          <BundleBuilder onAddKit={handleAddKit} />
-        </div>
+                <section id="catalog" className="container ref-catalog-section">
+                  <div className="ref-catalog-toolbar">
+                    <div>
+                      <h2 style={{ margin: '0 0 4px', fontSize: 24 }}>All Accessories</h2>
+                      <span style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
+                        Showing {filteredProducts.length} items
+                      </span>
+                    </div>
 
-        <RecentlyViewed items={recentEntries} onQuickView={openQuickView} />
+                    <div className="ref-toolbar-controls">
+                      <Dropdown
+                        prefix="Device"
+                        value={device}
+                        options={DEVICE_FILTERS.map((d) => ({ value: d, label: d }))}
+                        onChange={setDevice}
+                        ariaLabel="Filter by device"
+                      />
+                      <Dropdown
+                        prefix="Sort"
+                        value={sort}
+                        options={SORT_OPTIONS}
+                        onChange={setSort}
+                        ariaLabel="Sort products"
+                      />
+                    </div>
+                  </div>
 
-        <AnimatedTestimonials onQuickView={openQuickView} />
+                  {filteredProducts.length === 0 ? (
+                    <div className="ref-empty">
+                      <h3>No matching accessories</h3>
+                      <p>Try clearing your search or switching back to All Devices.</p>
+                      <button
+                        type="button"
+                        className="ref-cta-btn"
+                        onClick={() => {
+                          setCategory('All');
+                          setDevice('All Devices');
+                          setSearch('');
+                        }}
+                      >
+                        Reset Filters
+                      </button>
+                    </div>
+                  ) : (
+                    <motion.div layout className="ref-product-grid">
+                      <AnimatePresence mode="popLayout">
+                        {filteredProducts.map((product, index) => (
+                          <ProductCard
+                            key={product.id}
+                            product={product}
+                            index={index}
+                            isWishlisted={wishlist.includes(product.id)}
+                            isCompared={compareIds.includes(product.id)}
+                            onToggleWishlist={handleToggleWishlist}
+                            onToggleCompare={handleToggleCompare}
+                            onQuickView={(p) => navigate(`/products/${p.id}`)}
+                            onAddToCart={(p, sw) => handleAddToCart(p, sw)}
+                          />
+                        ))}
+                      </AnimatePresence>
+                    </motion.div>
+                  )}
+                </section>
+
+                <div id="kit-builder">
+                  <BundleBuilder onAddKit={handleAddKit} />
+                </div>
+
+                <RecentlyViewed items={recentEntries} onQuickView={openQuickView} />
+
+                <AnimatedTestimonials onQuickView={openQuickView} />
+              </>
+            }
+          />
+        </Routes>
       </main>
 
       <footer id="footer" className="ref-footer">
@@ -570,8 +632,15 @@ export function App() {
                 <button type="button" className="footer-link-btn" onClick={() => setLegalPage('cookies')}>
                   Cookie Policy
                 </button>
-                <button type="button" className="footer-link-btn" onClick={() => setIsAdminOpen(true)}>
-                  Store Admin
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => {
+                    navigate('/admin');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                >
+                  Admin Console
                 </button>
                 <span style={{ marginTop: 4 }}>support@7primee.store</span>
               </div>
@@ -636,10 +705,23 @@ export function App() {
         onAddToCart={(p, sw) => handleAddToCart(p, sw)}
       />
 
-      <OrdersModal
+      <AccountModal
         isOpen={isOrdersOpen}
+        user={user}
         orders={orders}
+        onLogin={(profile) => setUser(profile)}
+        onLogout={() => setUser(null)}
+        onAddAddress={(addr) =>
+          setUser((prev) =>
+            prev ? { ...prev, addresses: [...prev.addresses, addr] } : prev
+          )
+        }
         onClose={() => setIsOrdersOpen(false)}
+      />
+
+      <AIAssistantDrawer
+        onQuickView={openQuickView}
+        onAddToCart={(p, sw) => handleAddToCart(p, sw)}
       />
 
       <AnimatePresence>
@@ -678,29 +760,6 @@ export function App() {
         isOpen={isCmdOpen}
         onClose={() => setIsCmdOpen(false)}
         onSelectProduct={openQuickView}
-      />
-
-      <CompatibilityModal
-        isOpen={isCompatOpen}
-        onClose={() => setIsCompatOpen(false)}
-        onAddToCart={(p, sw, dev) => handleAddToCart(p, sw, dev)}
-        onApplyDeviceFilter={setDevice}
-      />
-
-      <AdminDashboardModal
-        isOpen={isAdminOpen}
-        orders={orders}
-        onUpdateOrderStatus={(orderId, status) =>
-          setOrders((prev) =>
-            prev.map((o) => (o.id === orderId ? { ...o, status } : o))
-          )
-        }
-        onClose={() => setIsAdminOpen(false)}
-      />
-
-      <AiAssistantWidget
-        onAddToCart={(p, sw) => handleAddToCart(p, sw)}
-        onQuickView={openQuickView}
       />
 
       <AnimatePresence>

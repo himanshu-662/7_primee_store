@@ -1,7 +1,8 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Award, CheckCircle2, Package, X } from 'lucide-react';
+import { CheckCircle2, Package, X } from 'lucide-react';
 import type { OrderRecord } from '../types/store';
+import { formatINR } from '../utils/currency';
 
 interface Props {
   isOpen: boolean;
@@ -12,10 +13,6 @@ interface Props {
 const STAGES: OrderRecord['status'][] = ['Confirmed', 'Packed', 'Dispatched'];
 
 export const OrdersModal: React.FC<Props> = ({ isOpen, orders, onClose }) => {
-  const totalSpent = orders.reduce((sum, o) => sum + o.total, 0);
-  const points = Math.round(totalSpent * 10);
-  const tier = points >= 1500 ? 'Prime Tier' : points >= 500 ? 'Silver Tier' : 'Member';
-
   return (
     <AnimatePresence>
       {isOpen && (
@@ -24,7 +21,7 @@ export const OrdersModal: React.FC<Props> = ({ isOpen, orders, onClose }) => {
           onClick={onClose}
           role="dialog"
           aria-modal="true"
-          aria-label="Account & Orders"
+          aria-label="Your Orders"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -40,7 +37,7 @@ export const OrdersModal: React.FC<Props> = ({ isOpen, orders, onClose }) => {
           >
             <div className="legal-modal-header">
               <div>
-                <h2 style={{ margin: 0, fontSize: 20 }}>Account &amp; Orders</h2>
+                <h2 style={{ margin: 0, fontSize: 20 }}>Your Orders</h2>
                 <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
                   Saved locally in your browser
                 </span>
@@ -57,33 +54,14 @@ export const OrdersModal: React.FC<Props> = ({ isOpen, orders, onClose }) => {
             </div>
 
             <div className="legal-body">
-              <div className="loyalty-banner">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <Award size={22} color="#A78BFA" />
-                  <div>
-                    <strong style={{ fontSize: 14, display: 'block' }}>
-                      7 primee Rewards · {tier}
-                    </strong>
-                    <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
-                      Earn 10 points per $1 spent
-                    </span>
-                  </div>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <strong className="ref-price" style={{ fontSize: 18 }}>
-                    {points} pts
-                  </strong>
-                </div>
-              </div>
-
               {orders.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--ink-muted)' }}>
+                <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--ink-muted)' }}>
                   <Package size={36} style={{ opacity: 0.35, marginBottom: 10 }} />
                   <p style={{ margin: 0, fontWeight: 600, color: 'var(--ink)' }}>
                     No orders placed yet
                   </p>
                   <p style={{ margin: '6px 0 0', fontSize: 13 }}>
-                    Complete the demo checkout in your cart to track an order and earn points.
+                    Complete the demo checkout in your cart to track an order here.
                   </p>
                 </div>
               ) : (
@@ -98,7 +76,7 @@ export const OrdersModal: React.FC<Props> = ({ isOpen, orders, onClose }) => {
                             {order.createdAt} · {order.customerName}
                           </span>
                         </div>
-                        <span className="ref-price">${order.total.toFixed(2)}</span>
+                        <span className="ref-price">{formatINR(order.total)}</span>
                       </div>
 
                       <div className="order-stages">
@@ -119,7 +97,7 @@ export const OrdersModal: React.FC<Props> = ({ isOpen, orders, onClose }) => {
                             <span>
                               {item.qty}x {item.name} ({item.swatchName} · {item.device})
                             </span>
-                            <span>${(item.price * item.qty).toFixed(2)}</span>
+                            <span>{formatINR(item.price * item.qty)}</span>
                           </div>
                         ))}
                       </div>

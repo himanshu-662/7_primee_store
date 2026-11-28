@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, CreditCard, MapPin, ShoppingBag, Trash2, X } from 'lucide-react';
+import { CheckCircle2, ShoppingBag, Trash2, X } from 'lucide-react';
 import type { Product, Swatch } from '../data/products';
 import type { OrderRecord } from '../types/store';
+import { formatINR, FREE_SHIPPING_INR, SHIPPING_FEE_INR } from '../utils/currency';
 import { ProductIllustration } from './ProductIllustration';
 import { ShimmerButton } from './ShimmerButton';
 
@@ -24,8 +25,7 @@ interface Props {
   onOrderPlaced: (order: OrderRecord) => void;
 }
 
-const FREE_SHIPPING_THRESHOLD = 50;
-const PAYMENT_METHODS = ['Card (Demo)', 'Digital Wallet / Express Pay', 'Cash on Delivery'];
+const FREE_SHIPPING_THRESHOLD = FREE_SHIPPING_INR;
 
 export const CartDrawer: React.FC<Props> = ({
   isOpen,
@@ -39,21 +39,17 @@ export const CartDrawer: React.FC<Props> = ({
   const [promoInput, setPromoInput] = useState('');
   const [promoApplied, setPromoApplied] = useState(false);
   const [promoError, setPromoError] = useState('');
-  const [step, setStep] = useState<'cart' | 'address' | 'summary' | 'payment' | 'confirmed'>('cart');
-
+  const [checkoutStep, setCheckoutStep] = useState<'cart' | 'form' | 'confirmed'>('cart');
   const [orderId, setOrderId] = useState('');
-  const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
-  const [street, setStreet] = useState('');
-  const [cityZip, setCityZip] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS[0]);
+  const [customerName, setCustomerName] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'Card' | 'COD'>('UPI');
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.qty, 0);
-  const discount = promoApplied ? Math.round(subtotal * 0.1 * 100) / 100 : 0;
+  const discount = promoApplied ? Math.round(subtotal * 0.1) : 0;
   const discountedSubtotal = subtotal - discount;
-  const shipping = discountedSubtotal >= FREE_SHIPPING_THRESHOLD || items.length === 0 ? 0 : 6;
-  const tax = Math.round(discountedSubtotal * 0.08 * 100) / 100;
-  const total = discountedSubtotal + shipping + tax;
+  const shipping = discountedSubtotal >= FREE_SHIPPING_THRESHOLD || items.length === 0 ? 0 : SHIPPING_FEE_INR;
+  const total = discountedSubtotal + shipping;
   const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - discountedSubtotal);
   const progressPct = Math.min(100, (discountedSubtotal / FREE_SHIPPING_THRESHOLD) * 100);
 
@@ -92,12 +88,12 @@ export const CartDrawer: React.FC<Props> = ({
         price: i.product.price,
       })),
     });
-    setStep('confirmed');
+    setCheckoutStep('confirmed');
     onClearCart();
   };
 
   const handleResetAndClose = () => {
-    setStep('cart');
+    setCheckoutStep('cart');
     onClose();
   };
 
@@ -124,7 +120,7 @@ export const CartDrawer: React.FC<Props> = ({
           >
             <div className="drawer-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>
-                <ShoppingBag size={18} color="#A78BFA" />
+                <ShoppingBag size={18} color="#FF5A2C" />
                 <span>Your Bag ({items.reduce((s, i) => s + i.qty, 0)})</span>
               </div>
               <button
@@ -138,7 +134,7 @@ export const CartDrawer: React.FC<Props> = ({
               </button>
             </div>
 
-            {step === 'confirmed' ? (
+            {checkoutStep === 'confirmed' ? (
               <div
                 className="drawer-body"
                 style={{ justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}
@@ -147,10 +143,13 @@ export const CartDrawer: React.FC<Props> = ({
                 <h3 style={{ margin: '8px 0 4px' }}>Order Confirmed</h3>
                 <p style={{ margin: 0, fontSize: 14, color: 'var(--ink-muted)' }}>
                   Thanks, {customerName || 'friend'}. Order{' '}
-                  <strong style={{ color: 'var(--ink)' }}>{orderId}</strong> is queued for same-day dispatch via {paymentMethod}.
+                  <strong style={{ color: 'var(--ink)' }}>
+                    {orderId}
+                  </strong>{' '}
+                  is queued for same-day dispatch.
                 </p>
                 <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-muted)' }}>
-                  Delivering to {street || 'your address'} {cityZip}. Receipt sent to {customerEmail || 'your inbox'}.
+                  Receipt sent to {customerEmail || 'your inbox'}.
                 </p>
                 <ShimmerButton type="button" style={{ marginTop: 12 }} onClick={handleResetAndClose}>
                   Back to 7 primee
@@ -158,50 +157,32 @@ export const CartDrawer: React.FC<Props> = ({
               </div>
             ) : (
               <>
-                {step === 'cart' && (
-                  <div className="shipping-bar">
-                    {remainingForFreeShipping > 0 ? (
-                      <span>
-                        Add <strong>${remainingForFreeShipping.toFixed(2)}</strong> more for free express shipping
-                      </span>
-                    ) : (
-                      <span style={{ color: 'var(--success)', fontWeight: 600 }}>
-                        Free express shipping unlocked
-                      </span>
-                    )}
-                    <div className="progress-track">
-                      <motion.div
-                        className="progress-fill"
-                        initial={false}
-                        animate={{ width: `${progressPct}%` }}
-                        transition={{ type: 'spring', stiffness: 200, damping: 24 }}
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {step !== 'cart' && (
-                  <div className="checkout-stepper">
-                    <span className={step === 'address' ? 'active' : 'done'}>1. Address</span>
-                    <span className={step === 'summary' ? 'active' : step === 'payment' ? 'done' : ''}>
-                      2. Summary
+                <div className="shipping-bar">
+                  {remainingForFreeShipping > 0 ? (
+                    <span>
+                      Add <strong>{formatINR(remainingForFreeShipping)}</strong> more for free express shipping
                     </span>
-                    <span className={step === 'payment' ? 'active' : ''}>3. Payment</span>
+                  ) : (
+                    <span style={{ color: 'var(--success)', fontWeight: 600 }}>
+                      Free express shipping unlocked
+                    </span>
+                  )}
+                  <div className="progress-track">
+                    <motion.div
+                      className="progress-fill"
+                      initial={false}
+                      animate={{ width: `${progressPct}%` }}
+                      transition={{ type: 'spring', stiffness: 200, damping: 24 }}
+                    />
                   </div>
-                )}
+                </div>
 
-                {step === 'address' && (
-                  <form
-                    className="drawer-body"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      setStep('summary');
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <MapPin size={16} color="#A78BFA" />
-                      <h3 style={{ margin: 0 }}>Shipping Address</h3>
-                    </div>
+                {checkoutStep === 'form' ? (
+                  <form className="drawer-body" onSubmit={handlePlaceOrder}>
+                    <h3 style={{ margin: '0 0 4px' }}>Express Checkout</h3>
+                    <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--ink-muted)' }}>
+                      Demo checkout — no real card is charged.
+                    </p>
                     <label className="field-label">
                       Full Name
                       <input
@@ -224,141 +205,43 @@ export const CartDrawer: React.FC<Props> = ({
                       />
                     </label>
                     <label className="field-label">
-                      Street Address
+                      Shipping Address
                       <input
                         required
                         className="dark-input"
-                        value={street}
-                        onChange={(e) => setStreet(e.target.value)}
                         placeholder="420 Market St, Suite 4B"
                       />
                     </label>
-                    <label className="field-label">
-                      City &amp; Postal Code
-                      <input
-                        required
-                        className="dark-input"
-                        value={cityZip}
-                        onChange={(e) => setCityZip(e.target.value)}
-                        placeholder="San Francisco, CA 94105"
-                      />
-                    </label>
-                    <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                    <div className="field-label">
+                  Payment Method
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    {(['UPI', 'Card', 'COD'] as const).map((method) => (
                       <button
+                        key={method}
                         type="button"
-                        className="btn-glass"
-                        style={{ flex: 1 }}
-                        onClick={() => setStep('cart')}
+                        className={`mini-tab ${paymentMethod === method ? 'active' : ''}`}
+                        onClick={() => setPaymentMethod(method)}
                       >
-                        Back
+                        {method === 'COD' ? 'Cash on Delivery' : method}
                       </button>
-                      <ShimmerButton type="submit" style={{ flex: 1.5 }}>
-                        Continue to Summary
-                      </ShimmerButton>
-                    </div>
-                  </form>
-                )}
-
-                {step === 'summary' && (
-                  <div className="drawer-body">
-                    <h3 style={{ margin: 0 }}>Order Summary</h3>
-                    <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
-                      Ship to: {customerName} · {street}, {cityZip}
-                    </div>
-                    <div className="summary-items-box">
-                      {items.map((item) => (
-                        <div key={item.key} className="order-item-row">
-                          <span>
-                            {item.qty}x {item.product.name} ({item.swatch.name})
-                          </span>
-                          <span>${(item.product.price * item.qty).toFixed(2)}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="summary-row">
-                      <span>Subtotal</span>
-                      <span>${subtotal.toFixed(2)}</span>
-                    </div>
-                    {discount > 0 && (
-                      <div className="summary-row" style={{ color: '#22C55E' }}>
-                        <span>Promo (PRIME10)</span>
-                        <span>-${discount.toFixed(2)}</span>
-                      </div>
-                    )}
-                    <div className="summary-row">
-                      <span>Shipping</span>
-                      <span>{shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`}</span>
-                    </div>
-                    <div className="summary-row">
-                      <span>Estimated Tax (8%)</span>
-                      <span>${tax.toFixed(2)}</span>
-                    </div>
-                    <div className="summary-row total">
-                      <span>Total</span>
-                      <span className="ref-price">${total.toFixed(2)}</span>
-                    </div>
-                    <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-                      <button
-                        type="button"
-                        className="btn-glass"
-                        style={{ flex: 1 }}
-                        onClick={() => setStep('address')}
-                      >
-                        Back
-                      </button>
-                      <ShimmerButton
-                        type="button"
-                        style={{ flex: 1.5 }}
-                        onClick={() => setStep('payment')}
-                      >
-                        Continue to Payment
-                      </ShimmerButton>
-                    </div>
+                    ))}
                   </div>
-                )}
-
-                {step === 'payment' && (
-                  <form className="drawer-body" onSubmit={handlePlaceOrder}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <CreditCard size={16} color="#A78BFA" />
-                      <h3 style={{ margin: 0 }}>Payment Method</h3>
-                    </div>
-                    <p style={{ margin: 0, fontSize: 12, color: 'var(--ink-muted)' }}>
-                      Demo checkout — no real card is charged or stored.
-                    </p>
-                    <div style={{ display: 'grid', gap: 8, marginTop: 6 }}>
-                      {PAYMENT_METHODS.map((method) => (
-                        <button
-                          key={method}
-                          type="button"
-                          className={`kit-option-btn ${paymentMethod === method ? 'selected' : ''}`}
-                          onClick={() => setPaymentMethod(method)}
-                        >
-                          <span style={{ fontSize: 13, fontWeight: 600 }}>{method}</span>
-                        </button>
-                      ))}
-                    </div>
-                    <div className="summary-row total" style={{ marginTop: 10 }}>
-                      <span>Payable</span>
-                      <span className="ref-price">${total.toFixed(2)}</span>
-                    </div>
-                    <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                </div>
+                <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
                       <button
                         type="button"
                         className="btn-glass"
                         style={{ flex: 1 }}
-                        onClick={() => setStep('summary')}
+                        onClick={() => setCheckoutStep('cart')}
                       >
                         Back
                       </button>
                       <ShimmerButton type="submit" style={{ flex: 1.5 }}>
-                        Place Order · ${total.toFixed(2)}
+                        Pay {formatINR(total)}
                       </ShimmerButton>
                     </div>
                   </form>
-                )}
-
-                {step === 'cart' && (
+                ) : (
                   <div className="drawer-body">
                     {items.length === 0 ? (
                       <div style={{ textAlign: 'center', padding: '56px 16px', color: 'var(--ink-muted)' }}>
@@ -415,8 +298,8 @@ export const CartDrawer: React.FC<Props> = ({
                               </button>
                             </div>
                           </div>
-                          <div className="ref-price" style={{ fontSize: 14 }}>
-                            ${(item.product.price * item.qty).toFixed(2)}
+                          <div style={{ fontWeight: 700, fontSize: 14 }}>
+                            {formatINR(item.product.price * item.qty)}
                           </div>
                         </motion.div>
                       ))
@@ -424,7 +307,7 @@ export const CartDrawer: React.FC<Props> = ({
                   </div>
                 )}
 
-                {items.length > 0 && step === 'cart' && (
+                {items.length > 0 && checkoutStep === 'cart' && (
                   <div className="drawer-footer">
                     <form className="promo-row" onSubmit={handleApplyPromo}>
                       <input
@@ -437,38 +320,40 @@ export const CartDrawer: React.FC<Props> = ({
                         Apply
                       </button>
                     </form>
-                    {promoError && <div style={{ fontSize: 12, color: '#EF4444' }}>{promoError}</div>}
+                    {promoError && <div style={{ fontSize: 12, color: 'var(--accent)' }}>{promoError}</div>}
                     {promoApplied && (
-                      <div style={{ fontSize: 12, color: '#22C55E', fontWeight: 600 }}>
+                      <div style={{ fontSize: 12, color: 'var(--success)', fontWeight: 600 }}>
                         PRIME10 applied: 10% off
                       </div>
                     )}
 
                     <div className="summary-row">
                       <span>Subtotal</span>
-                      <span>${subtotal.toFixed(2)}</span>
+                      <span>{formatINR(subtotal)}</span>
                     </div>
                     {discount > 0 && (
-                      <div className="summary-row" style={{ color: '#22C55E' }}>
+                      <div className="summary-row" style={{ color: 'var(--success)' }}>
                         <span>Discount (10%)</span>
-                        <span>-${discount.toFixed(2)}</span>
+                        <span>-{formatINR(discount)}</span>
                       </div>
                     )}
                     <div className="summary-row">
                       <span>Shipping</span>
-                      <span>{shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`}</span>
+                      <span>
+                        {shipping === 0 ? 'FREE' : formatINR(shipping)}
+                      </span>
                     </div>
                     <div className="summary-row total">
-                      <span>Estimated Total</span>
-                      <span className="ref-price">${(discountedSubtotal + shipping).toFixed(2)}</span>
+                      <span>Total</span>
+                      <span>{formatINR(total)}</span>
                     </div>
 
                     <ShimmerButton
                       type="button"
                       style={{ width: '100%' }}
-                      onClick={() => setStep('address')}
+                      onClick={() => setCheckoutStep('form')}
                     >
-                      Proceed to Checkout
+                      Checkout
                     </ShimmerButton>
                   </div>
                 )}

@@ -23,12 +23,16 @@ export interface Swatch {
 export interface Product {
   id: string;
   sku: string;
+  brand: string;
   name: string;
   category: Exclude<Category, 'All'>;
   price: number;
   compareAtPrice?: number;
   rating: number;
   reviewCount: number;
+  inStock: boolean;
+  isNew?: boolean;
+  isBestSeller?: boolean;
   badge?: string;
   tagline: string;
   description: string;
@@ -73,12 +77,15 @@ export const PRODUCTS: Product[] = [
   {
     id: 'maglock-aramid-case',
     sku: '7P-CS-600',
+    brand: '7 primee Armor',
     name: 'MagLock 600D Aramid Case',
     category: 'Cases',
-    price: 48,
-    compareAtPrice: 58,
+    price: 1999,
+    compareAtPrice: 2499,
     rating: 4.9,
     reviewCount: 418,
+    inStock: true,
+    isBestSeller: true,
     badge: 'Best Seller',
     tagline: '0.9mm woven aramid shell with N52 magnets',
     description:
@@ -100,11 +107,15 @@ export const PRODUCTS: Product[] = [
   {
     id: 'gan-65w-pocket-brick',
     sku: '7P-CH-065',
+    brand: '7 primee Power',
     name: '65W GaN Dual-Port Pocket Brick',
     category: 'Chargers',
-    price: 44,
+    price: 1799,
+    compareAtPrice: 2299,
     rating: 4.8,
     reviewCount: 312,
+    inStock: true,
+    isBestSeller: true,
     badge: 'Flagship',
     tagline: 'Two USB-C ports, folding prongs, laptop-grade output',
     description:
@@ -125,12 +136,15 @@ export const PRODUCTS: Product[] = [
   {
     id: 'qi2-10k-power-bank',
     sku: '7P-PB-10K',
+    brand: '7 primee Power',
     name: '10K Qi2 Magnetic Power Bank',
     category: 'Power Banks',
-    price: 68,
-    compareAtPrice: 79,
+    price: 2499,
+    compareAtPrice: 2999,
     rating: 4.9,
     reviewCount: 276,
+    inStock: true,
+    isNew: true,
     badge: 'New',
     tagline: '15W Qi2 snap-on wireless + 30W wired USB-C',
     description:
@@ -152,11 +166,15 @@ export const PRODUCTS: Product[] = [
   {
     id: 'kevlar-240w-cable',
     sku: '7P-CB-240',
+    brand: '7 primee Link',
     name: '240W Aramid-Braided USB-C Cable (2m)',
     category: 'Cables',
-    price: 22,
+    price: 699,
+    compareAtPrice: 999,
     rating: 4.8,
     reviewCount: 540,
+    inStock: true,
+    isBestSeller: true,
     tagline: 'E-marker chip, alloy collars, 30,000-bend rated',
     description:
       'Built for people tired of frayed rubber cables. Tightly woven double-braided jacket resists tangles, while extended strain-relief boots protect the neck where cables usually fail.',
@@ -177,11 +195,13 @@ export const PRODUCTS: Product[] = [
   {
     id: 'sapphire-9h-armor',
     sku: '7P-SP-009',
+    brand: '7 primee Armor',
     name: 'Sapphire-Coated 9H Screen Armor (2-Pack)',
     category: 'Screen Protectors',
-    price: 28,
+    price: 899,
     rating: 4.7,
     reviewCount: 194,
+    inStock: true,
     tagline: 'Pull-tab dust-free applicator included',
     description:
       'Drop your phone into the alignment tray, pull the dust-strip, and press down. You get a bubble-free edge-to-edge seal in ten seconds with an oleophobic finish that wipes clean.',
@@ -198,11 +218,13 @@ export const PRODUCTS: Product[] = [
   {
     id: 'zero-wobble-car-mount',
     sku: '7P-MT-CAR',
+    brand: '7 primee Mount',
     name: 'Zero-Wobble MagSafe Car Vent Mount',
     category: 'Mounts & Stands',
-    price: 36,
+    price: 1299,
     rating: 4.8,
     reviewCount: 229,
+    inStock: true,
     tagline: 'Steel hook clamp that locks onto any vent blade',
     description:
       'Spring clips slip off on rough roads. Our threaded steel hook grabs the back of the vent louver and locks tight, holding your phone steady over potholes and speed bumps.',
@@ -222,11 +244,14 @@ export const PRODUCTS: Product[] = [
   {
     id: 'alloy-desk-dock',
     sku: '7P-MT-DSK',
+    brand: '7 primee Mount',
     name: 'Alloy Desk Dock (Qi2 15W)',
     category: 'Mounts & Stands',
-    price: 74,
+    price: 2999,
     rating: 4.9,
     reviewCount: 163,
+    inStock: true,
+    isNew: true,
     badge: 'Staff Pick',
     tagline: '420g weighted zinc base for one-handed undocking',
     description:
@@ -247,11 +272,13 @@ export const PRODUCTS: Product[] = [
   {
     id: 'mini-30w-gan-cube',
     sku: '7P-CH-030',
+    brand: '7 primee Power',
     name: '30W Mini GaN Travel Cube',
     category: 'Chargers',
-    price: 24,
+    price: 999,
     rating: 4.7,
     reviewCount: 389,
+    inStock: true,
     tagline: '31mm cube that hits 50% battery in 26 minutes',
     description:
       'Roughly the size of an old 5W cube, yet outputs a full 30W via USB-C PD and Samsung Super Fast Charging (PPS). Ideal for overnight bags and bedside outlets.',
@@ -272,11 +299,13 @@ export const PRODUCTS: Product[] = [
   {
     id: 'clearflex-impact-case',
     sku: '7P-CS-CLR',
+    brand: '7 primee Armor',
     name: 'ClearFlex Impact Case',
     category: 'Cases',
-    price: 34,
+    price: 1299,
     rating: 4.6,
     reviewCount: 281,
+    inStock: true,
     tagline: 'UV-stabilized clear shell with 3m drop corners',
     description:
       'Made with Bayer UV-resistant polycarbonate so it stays clear instead of turning amber after three months. Recessed air pockets in all four corners absorb concrete impacts.',
@@ -296,11 +325,15 @@ export const PRODUCTS: Product[] = [
   {
     id: 'usbc-dac-earbuds',
     sku: '7P-AU-DAC',
+    brand: '7 primee Audio',
     name: 'USB-C DAC Earbuds (Hi-Res)',
     category: 'Audio',
-    price: 39,
+    price: 1499,
+    compareAtPrice: 1999,
     rating: 4.8,
     reviewCount: 147,
+    inStock: true,
+    isNew: true,
     tagline: 'Zero-latency wired audio with 32-bit DAC',
     description:
       'No battery to charge, no Bluetooth compression, and no audio lag during calls or games. An inline 32-bit/384kHz DAC drives 10mm dynamic drivers with clean vocal clarity.',
@@ -320,12 +353,15 @@ export const PRODUCTS: Product[] = [
   {
     id: 'power-station-20k',
     sku: '7P-PB-20K',
+    brand: '7 primee Power',
     name: '20K Laptop + Phone Power Station',
     category: 'Power Banks',
-    price: 92,
-    compareAtPrice: 110,
+    price: 3999,
+    compareAtPrice: 4999,
     rating: 4.9,
     reviewCount: 205,
+    inStock: true,
+    isBestSeller: true,
     badge: 'Pro',
     tagline: '100W single-port output with live OLED wattage screen',
     description:
@@ -346,11 +382,14 @@ export const PRODUCTS: Product[] = [
   {
     id: 'right-angle-gaming-cable',
     sku: '7P-CB-090',
+    brand: '7 primee Link',
     name: 'Right-Angle Gaming USB-C Cable (1.5m)',
     category: 'Cables',
-    price: 19,
+    price: 599,
+    compareAtPrice: 899,
     rating: 4.7,
     reviewCount: 318,
+    inStock: true,
     tagline: '90-degree low-profile plug stays out of your palm',
     description:
       'Designed for landscape gaming and streaming while plugged in. The flush 90-degree USB-C connector hugs the side of your phone and supports full 100W pass-through charging.',

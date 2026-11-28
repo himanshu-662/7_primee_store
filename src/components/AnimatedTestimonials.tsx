@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Star } from 'lucide-react';
 import { PRODUCTS, type Product, type Swatch } from '../data/products';
+import { formatINR } from '../utils/currency';
 
 interface Props {
   onQuickView: (product: Product, swatch: Swatch) => void;
@@ -126,7 +127,7 @@ export const AnimatedTestimonials: React.FC<Props> = ({ onQuickView }) => {
                 className="ref-testi-product-link"
                 onClick={() => onQuickView(current.product, current.product.swatches[0])}
               >
-                Inspect {current.product.name} (${current.product.price})
+                Inspect {current.product.name} ({formatINR(current.product.price)})
               </button>
             </motion.div>
           </AnimatePresence>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://himanshu-662.github.io/7_primee_store/sitemap.xml

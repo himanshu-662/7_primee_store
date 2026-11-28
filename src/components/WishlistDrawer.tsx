@@ -2,6 +2,7 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Heart, ShoppingCart, Trash2, X } from 'lucide-react';
 import { PRODUCTS, type Product, type Swatch } from '../data/products';
+import { formatINR } from '../utils/currency';
 import { ProductIllustration } from './ProductIllustration';
 
 interface Props {
@@ -93,7 +94,7 @@ export const WishlistDrawer: React.FC<Props> = ({
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 14 }}>{product.name}</div>
                       <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 8 }}>
-                        {product.category} · <span className="ref-price" style={{ fontSize: 13 }}>${product.price}</span>
+                        {product.category} · <span className="ref-price" style={{ fontSize: 13 }}>{formatINR(product.price)}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <button

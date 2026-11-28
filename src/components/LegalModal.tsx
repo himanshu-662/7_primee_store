@@ -44,7 +44,7 @@ const LEGAL_PAGES: Record<
     sections: [
       {
         heading: 'Orders & Pricing',
-        body: 'All prices on 7 primee are listed in USD unless stated otherwise. Promotional codes such as PRIME10 apply once per order at checkout and cannot be combined with bundle discounts.',
+        body: 'All prices on 7 primee are listed in Indian Rupees (INR, ₹) inclusive of applicable taxes. Promotional codes such as PRIME10 apply once per order at checkout and cannot be combined with bundle discounts.',
       },
       {
         heading: 'Product Compatibility',
@@ -84,7 +84,7 @@ const LEGAL_PAGES: Record<
       },
       {
         heading: 'Rates & Free Shipping',
-        body: 'Orders over $50 ship free via tracked express courier. Orders under $50 carry a flat $6 shipping fee.',
+        body: 'Orders over ₹499 ship free via tracked express courier. Orders under ₹499 carry a flat ₹79 shipping fee.',
       },
       {
         heading: 'Lost or Damaged Parcels',
