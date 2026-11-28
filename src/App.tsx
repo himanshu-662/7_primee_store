@@ -26,23 +26,25 @@ import {
 import type { OrderRecord, ProductReview, RecentlyViewedEntry } from './types/store';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { ProductCard } from './components/ProductCard';
-import { ProductModal } from './components/ProductModal';
-import { CartDrawer, type CartItem } from './components/CartDrawer';
+import { type CartItem } from './components/CartDrawer';
 import { BentoHero } from './components/BentoHero';
 import { Dropdown } from './components/Dropdown';
 import { AnimatedTestimonials } from './components/AnimatedTestimonials';
 import { CommandSearchModal } from './components/CommandSearchModal';
-import { LegalModal, type LegalPageId } from './components/LegalModal';
+import { type LegalPageId } from './components/LegalModal';
 import { NewLaunchSlider } from './components/NewLaunchSlider';
-import { WishlistDrawer } from './components/WishlistDrawer';
-import { CompareModal } from './components/CompareModal';
 import { RecentlyViewed } from './components/RecentlyViewed';
 import { BundleBuilder } from './components/BundleBuilder';
 import { MegaMenu } from './components/MegaMenu';
 import { ProductDetailPage } from './components/ProductDetailPage';
-import { AccountModal, type UserProfile } from './components/AccountModal';
+import { type UserProfile } from './components/AccountModal';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AIAssistantDrawer } from './components/AIAssistantDrawer';
+import { AccountPage } from './components/AccountPage';
+import { WishlistPage } from './components/WishlistPage';
+import { LegalPage } from './components/LegalPage';
+import { ComparePage } from './components/ComparePage';
+import { CartPage } from './components/CartPage';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating';
 
@@ -80,33 +82,22 @@ export function App() {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
-  const [isCompareOpen, setIsCompareOpen] = useState(false);
-  const [isOrdersOpen, setIsOrdersOpen] = useState(false);
   const [isCmdOpen, setIsCmdOpen] = useState(false);
-  const [legalPage, setLegalPage] = useState<LegalPageId | null>(null);
-
-  const [modalTarget, setModalTarget] = useState<{ product: Product; swatch: Swatch } | null>(() => {
-    const prodId = new URLSearchParams(window.location.search).get('product');
-    const found = PRODUCTS.find((p) => p.id === prodId);
-    return found ? { product: found, swatch: found.swatches[0] } : null;
-  });
 
   const [toast, setToast] = useState<string | null>(null);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
-  // Sync URL query params for shareable links
+  // Sync URL query params for shareable filters
   useEffect(() => {
+    if (window.location.pathname !== '/') return;
     const params = new URLSearchParams();
     if (category !== 'All') params.set('category', category);
     if (device !== 'All Devices') params.set('device', device);
-    if (modalTarget) params.set('product', modalTarget.product.id);
     const qs = params.toString();
     const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     window.history.replaceState(null, '', nextUrl);
-  }, [category, device, modalTarget]);
+  }, [category, device]);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -220,7 +211,7 @@ export function App() {
       }
       return next;
     });
-    setIsCartOpen(true);
+    navigate('/cart');
     showToast('Added 3-piece Carry Kit to cart');
   };
 
@@ -289,7 +280,7 @@ export function App() {
         onAddToCart={handleAddToCart}
         onBuyNow={(p, sw, dev, q) => {
           handleAddToCart(p, sw, dev, q);
-          setIsCartOpen(true);
+          navigate('/cart');
         }}
         onAddReview={handleAddReview}
         onToggleWishlist={handleToggleWishlist}
@@ -389,9 +380,9 @@ export function App() {
             <button
               type="button"
               className="ref-icon-only"
-              onClick={() => setIsOrdersOpen(true)}
-              aria-label="Your orders"
-              title="Your Orders"
+              onClick={() => navigate('/account')}
+              aria-label="Your account and orders"
+              title="Account & Orders"
             >
               <User size={18} />
               {orders.length > 0 && <span className="ref-icon-badge">{orders.length}</span>}
@@ -400,7 +391,7 @@ export function App() {
             <button
               type="button"
               className="ref-icon-only"
-              onClick={() => setIsWishlistOpen(true)}
+              onClick={() => navigate('/wishlist')}
               aria-label="Saved items"
               title="Saved Items"
             >
@@ -411,7 +402,7 @@ export function App() {
             <button
               type="button"
               className="ref-icon-only"
-              onClick={() => setIsCartOpen(true)}
+              onClick={() => navigate('/cart')}
               aria-label="Open cart"
               title="Shopping Bag"
             >
@@ -435,6 +426,77 @@ export function App() {
             path="/products/:id"
             element={<ProductRouteWrapper />}
           />
+          <Route
+            path="/account"
+            element={
+              <AccountPage
+                user={user}
+                orders={orders}
+                onBack={() => navigate('/')}
+                onLogin={(profile) => setUser(profile)}
+                onLogout={() => setUser(null)}
+                onAddAddress={(addr) =>
+                  setUser((prev) =>
+                    prev ? { ...prev, addresses: [...prev.addresses, addr] } : prev
+                  )
+                }
+              />
+            }
+          />
+          <Route
+            path="/wishlist"
+            element={
+              <WishlistPage
+                wishlistIds={wishlist}
+                onBack={() => navigate('/')}
+                onRemove={handleToggleWishlist}
+                onMoveToCart={(p, sw) => handleAddToCart(p, sw)}
+                onOpenProduct={(p) => openQuickView(p)}
+              />
+            }
+          />
+          <Route
+            path="/compare"
+            element={
+              <ComparePage
+                products={compareProducts}
+                onBack={() => navigate('/')}
+                onRemoveProduct={(id) =>
+                  setCompareIds((prev) => prev.filter((item) => item !== id))
+                }
+                onAddToCart={(p, sw) => handleAddToCart(p, sw)}
+              />
+            }
+          />
+          <Route
+            path="/cart"
+            element={
+              <CartPage
+                items={cart}
+                onBack={() => navigate('/')}
+                onUpdateQty={handleUpdateQty}
+                onRemove={handleRemoveItem}
+                onClearCart={() => setCart([])}
+                onOrderPlaced={(order) => setOrders((prev) => [order, ...prev])}
+                onViewOrders={() => navigate('/account')}
+              />
+            }
+          />
+          {(['privacy', 'terms', 'returns', 'shipping', 'warranty', 'cookies'] as LegalPageId[]).map(
+            (id) => (
+              <Route
+                key={id}
+                path={`/legal/${id}`}
+                element={
+                  <LegalPage
+                    pageId={id}
+                    onSelectPage={(next) => navigate(`/legal/${next}`)}
+                    onBack={() => navigate('/')}
+                  />
+                }
+              />
+            )
+          )}
           <Route
             path="/admin"
             element={
@@ -635,31 +697,28 @@ export function App() {
             <div>
               <h4>Legal &amp; Support</h4>
               <div className="ref-footer-links">
-                <button type="button" className="footer-link-btn" onClick={() => setLegalPage('privacy')}>
+                <button type="button" className="footer-link-btn" onClick={() => navigate('/legal/privacy')}>
                   Privacy Policy
                 </button>
-                <button type="button" className="footer-link-btn" onClick={() => setLegalPage('terms')}>
+                <button type="button" className="footer-link-btn" onClick={() => navigate('/legal/terms')}>
                   Terms of Service
                 </button>
-                <button type="button" className="footer-link-btn" onClick={() => setLegalPage('returns')}>
+                <button type="button" className="footer-link-btn" onClick={() => navigate('/legal/returns')}>
                   Return &amp; Refund Policy
                 </button>
-                <button type="button" className="footer-link-btn" onClick={() => setLegalPage('shipping')}>
+                <button type="button" className="footer-link-btn" onClick={() => navigate('/legal/shipping')}>
                   Shipping Policy
                 </button>
-                <button type="button" className="footer-link-btn" onClick={() => setLegalPage('warranty')}>
+                <button type="button" className="footer-link-btn" onClick={() => navigate('/legal/warranty')}>
                   2-Year Warranty
                 </button>
-                <button type="button" className="footer-link-btn" onClick={() => setLegalPage('cookies')}>
+                <button type="button" className="footer-link-btn" onClick={() => navigate('/legal/cookies')}>
                   Cookie Policy
                 </button>
                 <button
                   type="button"
                   className="footer-link-btn"
-                  onClick={() => {
-                    navigate('/admin');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
+                  onClick={() => navigate('/admin')}
                 >
                   Admin Console
                 </button>
@@ -703,7 +762,7 @@ export function App() {
                 type="button"
                 className="ref-cta-btn"
                 style={{ height: 32, padding: '0 14px', fontSize: 12 }}
-                onClick={() => setIsCompareOpen(true)}
+                onClick={() => navigate('/compare')}
               >
                 Compare Now
               </button>
@@ -712,69 +771,9 @@ export function App() {
         )}
       </AnimatePresence>
 
-      <LegalModal
-        activePage={legalPage}
-        onSelectPage={setLegalPage}
-        onClose={() => setLegalPage(null)}
-      />
-
-      <CompareModal
-        isOpen={isCompareOpen}
-        products={compareProducts}
-        onClose={() => setIsCompareOpen(false)}
-        onRemoveProduct={(id) => setCompareIds((prev) => prev.filter((item) => item !== id))}
-        onAddToCart={(p, sw) => handleAddToCart(p, sw)}
-      />
-
-      <AccountModal
-        isOpen={isOrdersOpen}
-        user={user}
-        orders={orders}
-        onLogin={(profile) => setUser(profile)}
-        onLogout={() => setUser(null)}
-        onAddAddress={(addr) =>
-          setUser((prev) =>
-            prev ? { ...prev, addresses: [...prev.addresses, addr] } : prev
-          )
-        }
-        onClose={() => setIsOrdersOpen(false)}
-      />
-
       <AIAssistantDrawer
         onQuickView={openQuickView}
         onAddToCart={(p, sw) => handleAddToCart(p, sw)}
-      />
-
-      <AnimatePresence>
-        {modalTarget && (
-          <ProductModal
-            product={modalTarget.product}
-            initialSwatch={modalTarget.swatch}
-            reviews={reviews}
-            onAddReview={handleAddReview}
-            onClose={() => setModalTarget(null)}
-            onAddToCart={(p, sw, dev, q) => handleAddToCart(p, sw, dev, q)}
-          />
-        )}
-      </AnimatePresence>
-
-      <WishlistDrawer
-        isOpen={isWishlistOpen}
-        wishlistIds={wishlist}
-        onClose={() => setIsWishlistOpen(false)}
-        onRemove={handleToggleWishlist}
-        onMoveToCart={(p, sw) => handleAddToCart(p, sw)}
-        onQuickView={openQuickView}
-      />
-
-      <CartDrawer
-        isOpen={isCartOpen}
-        items={cart}
-        onClose={() => setIsCartOpen(false)}
-        onUpdateQty={handleUpdateQty}
-        onRemove={handleRemoveItem}
-        onClearCart={() => setCart([])}
-        onOrderPlaced={(order) => setOrders((prev) => [order, ...prev])}
       />
 
       <CommandSearchModal

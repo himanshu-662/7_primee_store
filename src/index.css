@@ -2594,3 +2594,57 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Dedicated Full-Page Shells (Account, Wishlist, Legal, Compare, Cart) */
+.page-shell-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.page-shell-header {
+  padding: 22px 26px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.page-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 26px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-elevated);
+}
+
+.page-shell-body {
+  padding: 24px 26px 28px;
+  display: grid;
+  gap: 18px;
+}
+
+.page-auth-form {
+  padding: 24px 26px 28px;
+  max-width: 440px;
+  display: grid;
+  gap: 14px;
+}
+
+.cart-page-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .cart-page-grid {
+    grid-template-columns: 1fr;
+  }
+}
