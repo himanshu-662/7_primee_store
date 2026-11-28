@@ -973,6 +973,7 @@ a {
 
 .ref-toolbar-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -2647,4 +2648,31 @@ a {
   .cart-page-grid {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* Light Theme Contrast & Polish Fixes */
+:root[data-theme='light'] .ref-nav-link:hover,
+:root[data-theme='light'] .ref-nav-link.active,
+:root[data-theme='light'] .footer-link-btn:hover,
+:root[data-theme='light'] .ref-footer-links a:hover {
+  color: var(--ink);
+}
+
+:root[data-theme='light'] .ref-hero-banner {
+  color: #f4f4f8;
+}
+
+:root[data-theme='light'] .swatch-btn.active {
+  outline-color: var(--ink);
+}
+
+:root[data-theme='light'] .compare-label,
+:root[data-theme='light'] .cmd-chips-bar {
+  background: var(--surface-elevated);
+}
+
+:root[data-theme='light'] .ref-cat-tile:hover,
+:root[data-theme='light'] .ref-cat-tile.active {
+  color: var(--ink);
 }

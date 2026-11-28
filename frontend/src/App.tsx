@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -95,6 +95,7 @@ export function App() {
   const [theme, setTheme] = useLocalStorage<'dark' | 'light'>('7primee_theme', 'dark');
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Hydrate catalog, reviews, and orders from backend API when available
   useEffect(() => {
@@ -397,28 +398,61 @@ export function App() {
 
       <header className="ref-header">
         <div className="container ref-header-inner">
-          <a href="#top" className="brand">
+          <button
+            type="button"
+            className="brand"
+            style={{ border: 'none', background: 'transparent', color: 'inherit', cursor: 'pointer', padding: 0 }}
+            onClick={() => {
+              navigate('/');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
             <span className="brand-mark">7p</span>
             <span>7 primee</span>
-          </a>
+          </button>
 
           <nav className="ref-nav" aria-label="Primary navigation">
-            <a href="#top" className="ref-nav-link active" onClick={() => setCategory('All')}>
+            <button
+              type="button"
+              className={`ref-nav-link ${location.pathname === '/' ? 'active' : ''}`}
+              style={{ border: 'none', borderBottom: location.pathname === '/' ? '2px solid var(--accent-bright)' : '2px solid transparent', background: 'transparent', cursor: 'pointer' }}
+              onClick={() => {
+                setCategory('All');
+                navigate('/');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
               Home
-            </a>
+            </button>
 
             <MegaMenu
               activeCategory={category}
-              onSelectCategory={setCategory}
-              onSelectDevice={setDevice}
+              onSelectCategory={(cat) => {
+                setCategory(cat);
+                if (location.pathname !== '/') navigate('/');
+              }}
+              onSelectDevice={(dev) => {
+                setDevice(dev);
+                if (location.pathname !== '/') navigate('/');
+              }}
             />
 
-            <a href="#best-deals" className="ref-nav-link">
-              Deals
-            </a>
             <button
               type="button"
               className="ref-nav-link"
+              style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
+              onClick={() => {
+                if (location.pathname !== '/') navigate('/');
+                window.setTimeout(() => {
+                  document.getElementById('best-deals')?.scrollIntoView({ behavior: 'smooth' });
+                }, 60);
+              }}
+            >
+              Deals
+            </button>
+            <button
+              type="button"
+              className={`ref-nav-link ${location.pathname === '/about' ? 'active' : ''}`}
               style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
               onClick={() => navigate('/about')}
             >
@@ -426,7 +460,7 @@ export function App() {
             </button>
             <button
               type="button"
-              className="ref-nav-link"
+              className={`ref-nav-link ${location.pathname === '/contact' ? 'active' : ''}`}
               style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
               onClick={() => navigate('/contact')}
             >
@@ -434,7 +468,7 @@ export function App() {
             </button>
             <button
               type="button"
-              className="ref-nav-link"
+              className={`ref-nav-link ${location.pathname === '/faq' ? 'active' : ''}`}
               style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
               onClick={() => navigate('/faq')}
             >

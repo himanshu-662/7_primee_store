@@ -26,7 +26,7 @@ export const CartPage: React.FC<Props> = ({
   onViewOrders,
 }) => {
   const [promoInput, setPromoInput] = useState('');
-  const [promoApplied, setPromoApplied] = useState(false);
+  const [appliedCode, setAppliedCode] = useState<string | null>(null);
   const [promoError, setPromoError] = useState('');
   const [checkoutStep, setCheckoutStep] = useState<'cart' | 'form' | 'confirmed'>('cart');
   const [orderId, setOrderId] = useState('');
@@ -39,7 +39,12 @@ export const CartPage: React.FC<Props> = ({
   }, []);
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.qty, 0);
-  const discount = promoApplied ? Math.round(subtotal * 0.1) : 0;
+  const discount =
+    appliedCode === 'PRIME10'
+      ? Math.round(subtotal * 0.1)
+      : appliedCode === 'FESTIVE15' && subtotal >= 1999
+      ? Math.round(subtotal * 0.15)
+      : 0;
   const discountedSubtotal = subtotal - discount;
   const shipping = discountedSubtotal >= FREE_SHIPPING_INR || items.length === 0 ? 0 : SHIPPING_FEE_INR;
   const total = discountedSubtotal + shipping;
@@ -48,11 +53,19 @@ export const CartPage: React.FC<Props> = ({
 
   const handleApplyPromo = (e: React.FormEvent) => {
     e.preventDefault();
-    if (promoInput.trim().toUpperCase() === 'PRIME10') {
-      setPromoApplied(true);
+    const code = promoInput.trim().toUpperCase();
+    if (code === 'PRIME10') {
+      setAppliedCode('PRIME10');
       setPromoError('');
+    } else if (code === 'FESTIVE15') {
+      if (subtotal < 1999) {
+        setPromoError('FESTIVE15 requires a minimum subtotal of ₹1,999.');
+      } else {
+        setAppliedCode('FESTIVE15');
+        setPromoError('');
+      }
     } else {
-      setPromoError('Try code PRIME10 for 10% off.');
+      setPromoError('Try PRIME10 (10% off) or FESTIVE15 (15% off ₹1,999+).');
     }
   };
 
@@ -62,7 +75,7 @@ export const CartPage: React.FC<Props> = ({
       customerName: customerName || 'Guest',
       customerEmail: customerEmail || 'you@example.com',
       paymentMethod,
-      promoCode: promoApplied ? 'PRIME10' : undefined,
+      promoCode: appliedCode ?? undefined,
       items: items.map((i) => ({
         productId: i.product.id,
         swatchName: i.swatch.name,
@@ -264,7 +277,11 @@ export const CartPage: React.FC<Props> = ({
               <button type="submit" className="btn-glass">Apply</button>
             </form>
             {promoError && <div style={{ fontSize: 12, color: '#EF4444' }}>{promoError}</div>}
-            {promoApplied && <div style={{ fontSize: 12, color: '#22C55E' }}>PRIME10 applied: 10% off</div>}
+            {appliedCode && (
+              <div style={{ fontSize: 12, color: '#22C55E' }}>
+                {appliedCode} applied: {appliedCode === 'FESTIVE15' ? '15%' : '10%'} off
+              </div>
+            )}
 
             <div className="summary-row">
               <span>Subtotal</span>
