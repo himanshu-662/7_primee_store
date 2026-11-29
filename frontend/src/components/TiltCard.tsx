@@ -40,7 +40,7 @@ export const TiltCard: React.FC<Props> = ({
       onMouseLeave={handleLeave}
       animate={{ rotateX: tilt.rx, rotateY: tilt.ry }}
       transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-      style={{ transformStyle: 'preserve-3d', perspective: 900 }}
+      style={{ perspective: 900 }}
     >
       {children}
       {!reduce && (

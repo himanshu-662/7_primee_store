@@ -247,11 +247,11 @@ export function App() {
   }, [catalogProducts, category, device, brandFilter, maxPrice, search, sort]);
 
   const handleToggleWishlist = (id: string) => {
-    setWishlist((prev) => {
-      const exists = prev.includes(id);
-      showToast(exists ? 'Removed from saved items' : 'Saved to wishlist');
-      return exists ? prev.filter((item) => item !== id) : [...prev, id];
-    });
+    const exists = wishlist.includes(id);
+    setWishlist((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+    showToast(exists ? 'Removed from saved items' : 'Saved to wishlist');
   };
 
   const handleToggleCompare = (id: string) => {
