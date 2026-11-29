@@ -18,6 +18,7 @@ import type {
 } from '../types/store';
 import { api } from '../api/client';
 import { formatINR } from '../utils/currency';
+import { ProductCrudManager } from './ProductCrudManager';
 
 interface Props {
   user: AuthUser;
@@ -25,7 +26,8 @@ interface Props {
   orders: OrderRecord[];
   onBack: () => void;
   onAddProduct: (product: Product) => void;
-  onToggleStock: (productId: string) => void;
+  onProductUpdated: (product: Product) => void;
+  onProductDeleted: (productId: string) => void;
   onAdvanceOrderStatus: (orderId: string) => void;
   onOrderCreated: (order: OrderRecord) => void;
 }
@@ -36,7 +38,8 @@ export const StoreManagerDashboard: React.FC<Props> = ({
   orders,
   onBack,
   onAddProduct,
-  onToggleStock,
+  onProductUpdated,
+  onProductDeleted,
   onAdvanceOrderStatus,
   onOrderCreated,
 }) => {
@@ -55,10 +58,6 @@ export const StoreManagerDashboard: React.FC<Props> = ({
   const [assignPartnerByOrder, setAssignPartnerByOrder] = useState<Record<string, string>>({});
   const [assignAddrByOrder, setAssignAddrByOrder] = useState<Record<string, string>>({});
   const [orderMsg, setOrderMsg] = useState('');
-
-  const [newName, setNewName] = useState('');
-  const [newCat, setNewCat] = useState('Chargers');
-  const [newPrice, setNewPrice] = useState('2499');
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -135,22 +134,6 @@ export const StoreManagerDashboard: React.FC<Props> = ({
     }
     setDeliveries((prev) => [res.data!.delivery, ...prev]);
     setOrderMsg(`Assigned ${orderId} to ${res.data.delivery.partnerName}`);
-  };
-
-  const handleCreateProduct = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newName.trim() || !newPrice) return;
-    const created = await api.createProduct({
-      name: newName.trim(),
-      category: newCat,
-      price: Number(newPrice),
-      brand: '7 primee',
-      tagline: 'Storefront hardware accessory',
-    });
-    if (created) {
-      onAddProduct(created);
-      setNewName('');
-    }
   };
 
   return (
@@ -473,73 +456,12 @@ export const StoreManagerDashboard: React.FC<Props> = ({
           )}
 
           {tab === 'inventory' && (
-            <div style={{ display: 'grid', gap: 16 }}>
-              <form className="admin-inline-form" onSubmit={handleCreateProduct}>
-                <input
-                  required
-                  className="dark-input"
-                  placeholder="New product name..."
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                />
-                <select
-                  className="dark-input"
-                  value={newCat}
-                  onChange={(e) => setNewCat(e.target.value)}
-                >
-                  <option value="Chargers">Chargers</option>
-                  <option value="Cases">Cases</option>
-                  <option value="Power">Power</option>
-                  <option value="Cables">Cables</option>
-                  <option value="Audio">Audio</option>
-                </select>
-                <input
-                  required
-                  type="number"
-                  className="dark-input"
-                  placeholder="Price (₹)"
-                  value={newPrice}
-                  onChange={(e) => setNewPrice(e.target.value)}
-                />
-                <button type="submit" className="ref-cta-btn">
-                  <Plus size={14} />
-                  <span>Add Product</span>
-                </button>
-              </form>
-
-              <div className="admin-table-wrap">
-                <table className="admin-table">
-                  <thead>
-                    <tr>
-                      <th>SKU</th>
-                      <th>Product</th>
-                      <th>Category</th>
-                      <th>Price</th>
-                      <th>Stock</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {products.map((p) => (
-                      <tr key={p.id}>
-                        <td>{p.sku}</td>
-                        <td>{p.name}</td>
-                        <td>{p.category}</td>
-                        <td>{formatINR(p.price)}</td>
-                        <td>
-                          <button
-                            type="button"
-                            className={`status-pill ${p.inStock ? 'ok' : 'warn'}`}
-                            onClick={() => onToggleStock(p.id)}
-                          >
-                            {p.inStock ? 'In Stock' : 'Out of Stock'}
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <ProductCrudManager
+              products={products}
+              onProductCreated={onAddProduct}
+              onProductUpdated={onProductUpdated}
+              onProductDeleted={onProductDeleted}
+            />
           )}
 
           {tab === 'reports' && (

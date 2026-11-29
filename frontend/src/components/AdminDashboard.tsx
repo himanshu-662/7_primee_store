@@ -24,6 +24,7 @@ import type {
 } from '../types/store';
 import { formatINR } from '../utils/currency';
 import { api } from '../api/client';
+import { ProductCrudManager } from './ProductCrudManager';
 
 interface Props {
   user: AuthUser;
@@ -33,6 +34,7 @@ interface Props {
   onAdvanceOrderStatus: (orderId: string) => void;
   onProductCreated: (product: Product) => void;
   onProductUpdated: (product: Product) => void;
+  onProductDeleted: (productId: string) => void;
   onDeleteReview: (reviewId: string) => void;
   onBack: () => void;
 }
@@ -45,6 +47,7 @@ export const AdminDashboard: React.FC<Props> = ({
   onAdvanceOrderStatus,
   onProductCreated,
   onProductUpdated,
+  onProductDeleted,
   onDeleteReview,
   onBack,
 }) => {
@@ -73,12 +76,6 @@ export const AdminDashboard: React.FC<Props> = ({
   const [assignOrderId, setAssignOrderId] = useState('');
   const [assignPartnerEmail, setAssignPartnerEmail] = useState('');
 
-  // New Product form
-  const [newName, setNewName] = useState('');
-  const [newCategory, setNewCategory] = useState('Cases');
-  const [newPrice, setNewPrice] = useState('1499');
-  const [newTagline, setNewTagline] = useState('');
-
   // New Coupon form
   const [couponCode, setCouponCode] = useState('');
   const [couponPct, setCouponPct] = useState('15');
@@ -96,28 +93,6 @@ export const AdminDashboard: React.FC<Props> = ({
 
   const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
   const avgOrder = orders.length ? Math.round(totalRevenue / orders.length) : 0;
-
-  const handleCreateProduct = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newName.trim()) return;
-    const created = await api.createProduct({
-      name: newName.trim(),
-      category: newCategory,
-      price: Number(newPrice) || 999,
-      brand: '7 primee',
-      tagline: newTagline.trim() || 'Precision mobile accessory',
-    });
-    if (created) {
-      onProductCreated(created);
-    }
-    setNewName('');
-    setNewTagline('');
-  };
-
-  const handleToggleStock = async (p: Product) => {
-    const updated = await api.updateProduct(p.id, { inStock: !p.inStock });
-    onProductUpdated(updated ?? { ...p, inStock: !p.inStock });
-  };
 
   const handleCreateCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -275,71 +250,12 @@ export const AdminDashboard: React.FC<Props> = ({
       )}
 
       {tab === 'products' && (
-        <div style={{ display: 'grid', gap: 20 }}>
-          <form className="admin-panel-box" style={{ display: 'grid', gap: 10 }} onSubmit={handleCreateProduct}>
-            <h3 style={{ margin: 0 }}>Add New Product</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
-              <input
-                required
-                className="dark-input"
-                placeholder="Product name"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-              />
-              <select
-                className="dark-input"
-                value={newCategory}
-                onChange={(e) => setNewCategory(e.target.value)}
-              >
-                {CATEGORIES.slice(1).map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-              <input
-                required
-                type="number"
-                className="dark-input"
-                placeholder="Price (₹)"
-                value={newPrice}
-                onChange={(e) => setNewPrice(e.target.value)}
-              />
-              <input
-                className="dark-input"
-                placeholder="Short tagline"
-                value={newTagline}
-                onChange={(e) => setNewTagline(e.target.value)}
-              />
-            </div>
-            <button type="submit" className="ref-cta-btn" style={{ width: 'fit-content' }}>
-              <Plus size={14} />
-              <span>Create Product</span>
-            </button>
-          </form>
-
-          <div className="admin-panel-box">
-            <h3>Inventory ({products.length} SKUs)</h3>
-            <div style={{ display: 'grid', gap: 8 }}>
-              {products.map((p) => (
-                <div key={p.id} className="order-card" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <strong>{p.name}</strong>
-                    <span style={{ display: 'block', fontSize: 12, color: 'var(--ink-muted)' }}>
-                      {p.sku} · {p.category} · {formatINR(p.price)}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn-glass"
-                    style={{ color: p.inStock ? '#22C55E' : '#EF4444' }}
-                    onClick={() => handleToggleStock(p)}
-                  >
-                    {p.inStock ? 'In Stock' : 'Out of Stock'}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        <ProductCrudManager
+          products={products}
+          onProductCreated={onProductCreated}
+          onProductUpdated={onProductUpdated}
+          onProductDeleted={onProductDeleted}
+        />
       )}
 
       {tab === 'orders' && (

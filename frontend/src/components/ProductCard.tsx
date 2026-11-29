@@ -57,7 +57,11 @@ export const ProductCard: React.FC<Props> = ({
           }}
           aria-label={`Inspect ${product.name}`}
         >
-          <ProductIllustration type={product.visualType} accentHex={selectedSwatch.hex} />
+          <ProductIllustration
+            type={product.visualType}
+            accentHex={selectedSwatch.hex}
+            imageUrl={product.images?.[0]?.url}
+          />
         </div>
 
         {discountPct ? (

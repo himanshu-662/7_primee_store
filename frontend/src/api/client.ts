@@ -155,14 +155,54 @@ export const api = {
     name: string;
     category: string;
     price: number;
+    compareAtPrice?: number;
     brand: string;
     tagline: string;
+    description?: string;
+    devices?: string[];
+    swatches?: { name: string; hex: string }[];
+    highlights?: string[];
+    warranty?: string;
+    inStock?: boolean;
+    uploadedImages?: { dataUrl?: string; url?: string; label?: string; viewMode?: 'hero' | 'angle' | 'detail' | 'lifestyle' }[];
   }) {
-    const data = await request<{ product: Product }>('/products', {
+    const res = await requestWithError<{ product: Product }>('/products', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
-    return data?.product ?? null;
+    return res.data?.product ?? null;
+  },
+
+  async replaceProduct(
+    id: string,
+    payload: Partial<Product> & {
+      uploadedImages?: { dataUrl?: string; url?: string; label?: string; viewMode?: 'hero' | 'angle' | 'detail' | 'lifestyle' }[];
+    }
+  ) {
+    return requestWithError<{ product: Product }>(`/products/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async uploadProductImages(
+    id: string,
+    images: { dataUrl?: string; url?: string; label?: string; viewMode?: 'hero' | 'angle' | 'detail' | 'lifestyle' }[]
+  ) {
+    return requestWithError<{ images: NonNullable<Product['images']>; product: Product }>(
+      `/products/${encodeURIComponent(id)}/images`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ images }),
+      }
+    );
+  },
+
+  async deleteProduct(id: string) {
+    return requestWithError<{ deleted: boolean; id: string }>(
+      `/products/${encodeURIComponent(id)}`,
+      { method: 'DELETE' }
+    );
   },
 
   async updateProduct(id: string, payload: { inStock?: boolean; price?: number }) {

@@ -1108,6 +1108,9 @@ export function App() {
                   onProductUpdated={(prod) =>
                     setCatalogProducts((prev) => prev.map((p) => (p.id === prod.id ? prod : p)))
                   }
+                  onProductDeleted={(id) =>
+                    setCatalogProducts((prev) => prev.filter((p) => p.id !== id))
+                  }
                   onDeleteReview={handleDeleteReview}
                   onBack={() => navigate('/')}
                 />
@@ -1136,14 +1139,12 @@ export function App() {
                   orders={orders}
                   onBack={() => navigate('/')}
                   onAddProduct={(prod) => setCatalogProducts((prev) => [prod, ...prev])}
-                  onToggleStock={async (productId) => {
-                    const existing = catalogProducts.find((p) => p.id === productId);
-                    if (!existing) return;
-                    const updated = await api.updateProduct(productId, { inStock: !existing.inStock });
-                    setCatalogProducts((prev) =>
-                      prev.map((p) => (p.id === productId ? (updated ?? { ...p, inStock: !p.inStock }) : p))
-                    );
-                  }}
+                  onProductUpdated={(prod) =>
+                    setCatalogProducts((prev) => prev.map((p) => (p.id === prod.id ? prod : p)))
+                  }
+                  onProductDeleted={(id) =>
+                    setCatalogProducts((prev) => prev.filter((p) => p.id !== id))
+                  }
                   onAdvanceOrderStatus={handleAdvanceOrderStatus}
                   onOrderCreated={(order) => setOrders((prev) => [order, ...prev])}
                 />

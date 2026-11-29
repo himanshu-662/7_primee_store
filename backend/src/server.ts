@@ -1,6 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
-import { store, type OrderRecord, type OrderStatus, type UserRecord } from './db.js';
+import { UPLOAD_DIR, store, type OrderRecord, type OrderStatus, type UserRecord } from './db.js';
 import { recommendProductsNlp } from './nlp.js';
 import { hasPermission, type PermissionKey, type RoleName } from './rbac.js';
 import type { ProductRecord } from './seed.js';
@@ -24,7 +24,8 @@ interface AuthedRequest extends Request {
 }
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '15mb' }));
+app.use('/uploads/products', express.static(UPLOAD_DIR));
 
 function extractBearerToken(req: Request): string {
   const authHeader = String(req.headers.authorization || '');
@@ -139,7 +140,21 @@ app.get('/api/products/:id/recommendations', (req, res) => {
 });
 
 app.post('/api/products', requireAnyPermission('products:write'), (req: AuthedRequest, res) => {
-  const { name, category, price, brand, tagline } = req.body ?? {};
+  const {
+    name,
+    category,
+    price,
+    compareAtPrice,
+    brand,
+    tagline,
+    description,
+    devices,
+    swatches,
+    highlights,
+    warranty,
+    inStock,
+    uploadedImages,
+  } = req.body ?? {};
   if (!name || !category || !price) {
     res.status(400).json({ error: 'Name, category, and price are required' });
     return;
@@ -152,21 +167,72 @@ app.post('/api/products', requireAnyPermission('products:write'), (req: AuthedRe
     name: String(name),
     category: String(category),
     price: Number(price),
+    compareAtPrice: compareAtPrice ? Number(compareAtPrice) : undefined,
     rating: 5.0,
     reviewCount: 1,
-    inStock: true,
+    inStock: typeof inStock === 'boolean' ? inStock : true,
     isNew: true,
     badge: 'New',
     tagline: String(tagline || 'Precision everyday carry accessory'),
-    description: String(tagline || 'Precision everyday carry accessory engineered by 7 primee.'),
-    devices: ['USB-C Universal', 'iPhone 16 / 15'],
-    swatches: [{ name: 'Obsidian', hex: '#18181B' }],
-    specs: [{ label: 'Warranty', value: '24 Months' }],
+    description: String(description || tagline || 'Precision everyday carry accessory engineered by 7 primee.'),
+    devices: Array.isArray(devices) && devices.length > 0 ? devices : ['USB-C Universal', 'iPhone 16 / 15'],
+    swatches:
+      Array.isArray(swatches) && swatches.length > 0
+        ? swatches
+        : [{ name: 'Obsidian', hex: '#18181B' }],
+    specs: [{ label: 'Warranty', value: String(warranty || '24 Months') }],
+    highlights: Array.isArray(highlights) && highlights.length > 0 ? highlights : undefined,
+    warranty: warranty ? String(warranty) : undefined,
     visualType: 'case-aramid',
   };
-  store.insertProduct(product);
-  store.insertAuditLog(`${req.user!.name} (${req.user!.role})`, `Created product ${product.name} (${product.sku})`);
-  res.status(201).json({ product });
+  let saved = store.insertProduct(product);
+  if (Array.isArray(uploadedImages) && uploadedImages.length > 0) {
+    store.saveProductImages(product.id, uploadedImages);
+    saved = store.getProductById(product.id) ?? saved;
+  }
+  store.insertAuditLog(`${req.user!.name} (${req.user!.role})`, `Created product ${saved.name} (${saved.sku})`);
+  res.status(201).json({ product: saved });
+});
+
+app.put('/api/products/:id', requireAnyPermission('products:write'), (req: AuthedRequest, res) => {
+  const id = String(req.params.id);
+  const updated = store.replaceProduct(id, req.body ?? {});
+  if (!updated) {
+    res.status(404).json({ error: 'Product not found' });
+    return;
+  }
+  store.insertAuditLog(`${req.user!.name} (${req.user!.role})`, `Updated product ${updated.name} (${updated.sku})`);
+  res.json({ product: updated });
+});
+
+app.post('/api/products/:id/images', requireAnyPermission('products:write'), (req: AuthedRequest, res) => {
+  const id = String(req.params.id);
+  const existing = store.getProductById(id);
+  if (!existing) {
+    res.status(404).json({ error: 'Product not found' });
+    return;
+  }
+  const { images } = req.body ?? {};
+  if (!Array.isArray(images) || images.length === 0) {
+    res.status(400).json({ error: 'Images array is required' });
+    return;
+  }
+  const saved = store.saveProductImages(id, images);
+  const updated = store.getProductById(id);
+  store.insertAuditLog(`${req.user!.name} (${req.user!.role})`, `Uploaded ${saved.length} images for ${id}`);
+  res.json({ images: saved, product: updated });
+});
+
+app.delete('/api/products/:id', requireAnyPermission('products:write'), (req: AuthedRequest, res) => {
+  const id = String(req.params.id);
+  const existing = store.getProductById(id);
+  if (!existing) {
+    res.status(404).json({ error: 'Product not found' });
+    return;
+  }
+  store.deleteProduct(id);
+  store.insertAuditLog(`${req.user!.name} (${req.user!.role})`, `Deleted product ${existing.name} (${existing.sku})`);
+  res.json({ deleted: true, id });
 });
 
 app.patch('/api/products/:id', requireAnyPermission('products:write', 'inventory:write'), (req: AuthedRequest, res) => {

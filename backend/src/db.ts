@@ -137,6 +137,9 @@ export interface StoreSettingsRecord {
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const SQLITE_PATH = path.join(DATA_DIR, '7primee.db');
+export const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads', 'products');
+fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -147,6 +150,7 @@ export function hashPassword(password: string): string {
 }
 
 export const db = new DatabaseSync(SQLITE_PATH);
+db.exec('PRAGMA busy_timeout = 5000;');
 db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
 
@@ -311,6 +315,16 @@ db.exec(`
     shipping_fee INTEGER NOT NULL,
     support_email TEXT NOT NULL,
     pickup_address TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS product_images (
+    id TEXT PRIMARY KEY,
+    product_id TEXT NOT NULL,
+    file_name TEXT NOT NULL,
+    url TEXT NOT NULL,
+    label TEXT NOT NULL,
+    view_mode TEXT NOT NULL DEFAULT 'hero',
+    created_at TEXT NOT NULL
   );
 `);
 
@@ -666,6 +680,136 @@ export const store = {
       id
     );
     return { ...existing, inStock: nextStock, price: nextPrice };
+  },
+
+  saveProductImages(
+    productId: string,
+    items: { dataUrl?: string; url?: string; label?: string; viewMode?: ProductImageSlide['viewMode'] }[]
+  ): ProductImageSlide[] {
+    const existing = this.getProductById(productId);
+    if (!existing) return [];
+    const saved: ProductImageSlide[] = [];
+
+    items.forEach((item, idx) => {
+      const label = String(item.label || `Product View ${idx + 1}`).trim();
+      const viewMode: ProductImageSlide['viewMode'] =
+        item.viewMode === 'angle' || item.viewMode === 'detail' || item.viewMode === 'lifestyle'
+          ? item.viewMode
+          : 'hero';
+      let finalUrl = String(item.url || '').trim();
+      let fileName = `${productId}-${idx + 1}`;
+
+      if (item.dataUrl && item.dataUrl.startsWith('data:image/')) {
+        const match = /^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/.exec(item.dataUrl);
+        if (match) {
+          const ext = match[1] === 'jpeg' ? 'jpg' : match[1].replace(/[^a-z0-9]/gi, '').slice(0, 5) || 'png';
+          fileName = `${productId}-${idx + 1}-${Date.now()}.${ext}`;
+          const filePath = path.join(UPLOAD_DIR, fileName);
+          fs.writeFileSync(filePath, Buffer.from(match[2], 'base64'));
+          finalUrl = `/uploads/products/${fileName}`;
+        }
+      }
+
+      if (!finalUrl) return;
+      const slide: ProductImageSlide = { url: finalUrl, label, viewMode };
+      saved.push(slide);
+      db.prepare(
+        `INSERT OR REPLACE INTO product_images (id, product_id, file_name, url, label, view_mode, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
+      ).run(
+        `pimg_${productId}_${Date.now()}_${idx}`,
+        productId,
+        fileName,
+        finalUrl,
+        label,
+        viewMode,
+        new Date().toISOString()
+      );
+    });
+
+    if (saved.length > 0) {
+      db.prepare('UPDATE products SET images_json = ? WHERE id = ?').run(
+        JSON.stringify(saved),
+        productId
+      );
+    }
+    return saved;
+  },
+
+  replaceProduct(
+    id: string,
+    fields: Partial<ProductRecord> & {
+      uploadedImages?: { dataUrl?: string; url?: string; label?: string; viewMode?: ProductImageSlide['viewMode'] }[];
+    }
+  ): ProductRecord | undefined {
+    const existing = this.getProductById(id);
+    if (!existing) return undefined;
+
+    const merged: ProductRecord = {
+      ...existing,
+      name: fields.name ? String(fields.name).trim() : existing.name,
+      brand: fields.brand ? String(fields.brand).trim() : existing.brand,
+      category: fields.category ? String(fields.category).trim() : existing.category,
+      price: typeof fields.price === 'number' && fields.price > 0 ? Math.round(fields.price) : existing.price,
+      compareAtPrice:
+        typeof fields.compareAtPrice === 'number' && fields.compareAtPrice > 0
+          ? Math.round(fields.compareAtPrice)
+          : fields.compareAtPrice === undefined
+          ? existing.compareAtPrice
+          : undefined,
+      inStock: typeof fields.inStock === 'boolean' ? fields.inStock : existing.inStock,
+      tagline: fields.tagline ? String(fields.tagline).trim() : existing.tagline,
+      description: fields.description ? String(fields.description).trim() : existing.description,
+      devices: Array.isArray(fields.devices) && fields.devices.length > 0 ? fields.devices : existing.devices,
+      swatches: Array.isArray(fields.swatches) && fields.swatches.length > 0 ? fields.swatches : existing.swatches,
+      specs: Array.isArray(fields.specs) && fields.specs.length > 0 ? fields.specs : existing.specs,
+      highlights: Array.isArray(fields.highlights) && fields.highlights.length > 0 ? fields.highlights : existing.highlights,
+      inTheBox: Array.isArray(fields.inTheBox) && fields.inTheBox.length > 0 ? fields.inTheBox : existing.inTheBox,
+      warranty: fields.warranty ? String(fields.warranty).trim() : existing.warranty,
+      manufacturer: fields.manufacturer ? String(fields.manufacturer).trim() : existing.manufacturer,
+      images: Array.isArray(fields.images) && fields.images.length > 0 ? fields.images : existing.images,
+    };
+
+    db.prepare(`
+      UPDATE products
+      SET name = ?, brand = ?, category = ?, price = ?, compare_at_price = ?,
+          in_stock = ?, tagline = ?, description = ?, devices_json = ?,
+          swatches_json = ?, specs_json = ?, images_json = ?, highlights_json = ?,
+          in_the_box_json = ?, warranty = ?, manufacturer = ?
+      WHERE id = ?
+    `).run(
+      merged.name,
+      merged.brand,
+      merged.category,
+      merged.price,
+      merged.compareAtPrice ?? null,
+      merged.inStock ? 1 : 0,
+      merged.tagline,
+      merged.description,
+      JSON.stringify(merged.devices),
+      JSON.stringify(merged.swatches),
+      JSON.stringify(merged.specs),
+      JSON.stringify(merged.images ?? []),
+      JSON.stringify(merged.highlights ?? []),
+      JSON.stringify(merged.inTheBox ?? []),
+      merged.warranty ?? '24 Months 7 primee Replacement Warranty',
+      merged.manufacturer ?? '7 primee Hardware Labs, Bengaluru',
+      id
+    );
+
+    if (Array.isArray(fields.uploadedImages) && fields.uploadedImages.length > 0) {
+      this.saveProductImages(id, fields.uploadedImages);
+    }
+
+    return this.getProductById(id);
+  },
+
+  deleteProduct(id: string): boolean {
+    const existing = this.getProductById(id);
+    if (!existing) return false;
+    db.prepare('DELETE FROM product_images WHERE product_id = ?').run(id);
+    db.prepare('DELETE FROM products WHERE id = ?').run(id);
+    return true;
   },
 
   authenticateUser(email: string, password: string): UserRecord | null {

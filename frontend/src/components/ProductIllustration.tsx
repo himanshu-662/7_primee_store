@@ -5,6 +5,7 @@ interface Props {
   type: Product['visualType'];
   accentHex: string;
   size?: 'sm' | 'md' | 'lg';
+  imageUrl?: string;
 }
 
 const IMAGE_MAP: Record<Product['visualType'], { src: string; alt: string }> = {
@@ -62,9 +63,15 @@ export const ProductIllustration: React.FC<Props> = ({
   type,
   accentHex,
   size = 'md',
+  imageUrl,
 }) => {
   const { src, alt } = IMAGE_MAP[type];
   const dim = size === 'sm' ? 56 : size === 'lg' ? 210 : 152;
+  const resolvedSrc = imageUrl
+    ? imageUrl.startsWith('http') || imageUrl.startsWith('data:') || imageUrl.startsWith('/uploads')
+      ? imageUrl
+      : `${import.meta.env.BASE_URL}${imageUrl.replace(/^\//, '')}`
+    : `${import.meta.env.BASE_URL}${src.replace(/^\//, '')}`;
 
   return (
     <div
@@ -75,7 +82,7 @@ export const ProductIllustration: React.FC<Props> = ({
       }}
     >
       <img
-        src={`${import.meta.env.BASE_URL}${src.replace(/^\//, '')}`}
+        src={resolvedSrc}
         alt={alt}
         className="product-photo-img"
         loading="lazy"
