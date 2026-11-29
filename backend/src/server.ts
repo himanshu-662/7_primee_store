@@ -1,6 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-import { readDb, writeDb, type OrderRecord, type OrderStatus } from './db.js';
+import { store, type OrderRecord, type OrderStatus } from './db.js';
 import type { ProductRecord } from './seed.js';
 
 const app = express();
@@ -21,31 +21,23 @@ const ORDER_STAGES: OrderStatus[] = [
 app.use(cors());
 app.use(express.json());
 
-function logAudit(actor: string, action: string) {
-  const db = readDb();
-  db.auditLogs.unshift({
-    id: `aud-${Date.now()}`,
-    actor,
-    action,
-    timestamp: new Date().toLocaleTimeString('en-IN'),
-  });
-  db.auditLogs = db.auditLogs.slice(0, 50);
-  writeDb(db);
-}
-
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', service: '7-primee-api', timestamp: new Date().toISOString() });
+  res.json({
+    status: 'ok',
+    database: 'sqlite',
+    service: '7-primee-api',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 app.get('/api/products', (req, res) => {
-  const db = readDb();
   const category = String(req.query.category || 'All');
   const device = String(req.query.device || 'All Devices');
   const brand = String(req.query.brand || 'All Brands');
   const q = String(req.query.q || '').trim().toLowerCase();
   const sort = String(req.query.sort || 'featured');
 
-  let list = db.products.filter((p) => {
+  let list = store.listProducts().filter((p) => {
     const matchesCat = category === 'All' || p.category === category;
     const matchesDevice = device === 'All Devices' || p.devices.includes(device);
     const matchesBrand = brand === 'All Brands' || p.brand === brand;
@@ -74,13 +66,12 @@ app.get('/api/products', (req, res) => {
 });
 
 app.get('/api/products/:id', (req, res) => {
-  const db = readDb();
-  const product = db.products.find((p) => p.id === req.params.id);
+  const product = store.getProductById(req.params.id);
   if (!product) {
     res.status(404).json({ error: 'Product not found' });
     return;
   }
-  const reviews = db.reviews.filter((r) => r.productId === product.id);
+  const reviews = store.listReviews(product.id);
   res.json({ product, reviews });
 });
 
@@ -90,7 +81,6 @@ app.post('/api/products', (req, res) => {
     res.status(400).json({ error: 'Name, category, and price are required' });
     return;
   }
-  const db = readDb();
   const slug = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   const product: ProductRecord = {
     id: `${slug}-${Date.now().toString().slice(-4)}`,
@@ -111,34 +101,30 @@ app.post('/api/products', (req, res) => {
     specs: [{ label: 'Warranty', value: '24 Months' }],
     visualType: 'case-aramid',
   };
-  db.products.unshift(product);
-  writeDb(db);
-  logAudit('Super Admin', `Created product ${product.name} (${product.sku})`);
+  store.insertProduct(product);
+  store.insertAuditLog('Super Admin', `Created product ${product.name} (${product.sku})`);
   res.status(201).json({ product });
 });
 
 app.patch('/api/products/:id', (req, res) => {
-  const db = readDb();
-  const product = db.products.find((p) => p.id === req.params.id);
-  if (!product) {
+  const updated = store.updateProduct(req.params.id, {
+    inStock: typeof req.body?.inStock === 'boolean' ? req.body.inStock : undefined,
+    price: typeof req.body?.price === 'number' ? req.body.price : undefined,
+  });
+  if (!updated) {
     res.status(404).json({ error: 'Product not found' });
     return;
   }
-  if (typeof req.body?.inStock === 'boolean') product.inStock = req.body.inStock;
-  if (typeof req.body?.price === 'number' && req.body.price > 0) product.price = req.body.price;
-  writeDb(db);
-  logAudit('Inventory Manager', `Updated ${product.sku} (inStock=${product.inStock}, price=${product.price})`);
-  res.json({ product });
+  store.insertAuditLog('Inventory Manager', `Updated ${updated.sku} (inStock=${updated.inStock}, price=${updated.price})`);
+  res.json({ product: updated });
 });
 
 app.get('/api/reviews', (_req, res) => {
-  const db = readDb();
-  res.json({ reviews: db.reviews });
+  res.json({ reviews: store.listReviews() });
 });
 
 app.post('/api/products/:id/reviews', (req, res) => {
-  const db = readDb();
-  const product = db.products.find((p) => p.id === req.params.id);
+  const product = store.getProductById(req.params.id);
   if (!product) {
     res.status(404).json({ error: 'Product not found' });
     return;
@@ -148,7 +134,7 @@ app.post('/api/products/:id/reviews', (req, res) => {
     res.status(400).json({ error: 'Author and comment are required' });
     return;
   }
-  const review = {
+  const review = store.insertReview({
     id: `rev-${Date.now()}`,
     productId: product.id,
     author: String(author).trim(),
@@ -162,29 +148,22 @@ app.post('/api/products/:id/reviews', (req, res) => {
       day: 'numeric',
       year: 'numeric',
     }),
-  };
-  db.reviews.unshift(review);
-  writeDb(db);
+  });
   res.status(201).json({ review });
 });
 
 app.post('/api/reviews/:id/helpful', (req, res) => {
-  const db = readDb();
-  const review = db.reviews.find((r) => r.id === req.params.id);
+  const review = store.incrementReviewHelpful(req.params.id);
   if (!review) {
     res.status(404).json({ error: 'Review not found' });
     return;
   }
-  review.helpful += 1;
-  writeDb(db);
   res.json({ review });
 });
 
 app.delete('/api/reviews/:id', (req, res) => {
-  const db = readDb();
-  db.reviews = db.reviews.filter((r) => r.id !== req.params.id);
-  writeDb(db);
-  logAudit('Support Agent', `Removed review ${req.params.id}`);
+  store.deleteReview(req.params.id);
+  store.insertAuditLog('Support Agent', `Removed review ${req.params.id}`);
   res.json({ deleted: true });
 });
 
@@ -196,18 +175,7 @@ app.post('/api/auth/login', (req, res) => {
     res.status(400).json({ error: 'Name and email are required' });
     return;
   }
-  const db = readDb();
-  let user = db.users.find((u) => u.email === cleanEmail);
-  if (!user) {
-    user = {
-      email: cleanEmail,
-      name: cleanName,
-      points: 250,
-      addresses: ['420 Indiranagar 100ft Rd, Bengaluru 560038'],
-    };
-    db.users.push(user);
-    writeDb(db);
-  }
+  const user = store.findOrCreateUser(cleanName, cleanEmail);
   res.json({ user });
 });
 
@@ -219,20 +187,16 @@ app.post('/api/auth/addresses', (req, res) => {
     res.status(400).json({ error: 'Email and address are required' });
     return;
   }
-  const db = readDb();
-  const user = db.users.find((u) => u.email === cleanEmail);
+  const user = store.addUserAddress(cleanEmail, cleanAddress);
   if (!user) {
     res.status(404).json({ error: 'User not found' });
     return;
   }
-  user.addresses.push(cleanAddress);
-  writeDb(db);
   res.json({ user });
 });
 
 app.get('/api/coupons', (_req, res) => {
-  const db = readDb();
-  res.json({ coupons: db.coupons });
+  res.json({ coupons: store.listCoupons() });
 });
 
 app.post('/api/coupons', (req, res) => {
@@ -242,27 +206,20 @@ app.post('/api/coupons', (req, res) => {
     res.status(400).json({ error: 'Code and discountPct are required' });
     return;
   }
-  const db = readDb();
-  const coupon = {
+  const coupon = store.upsertCoupon({
     code: cleanCode,
     discountPct: Math.min(50, Math.max(1, Number(discountPct))),
     minSubtotal: Math.max(0, Number(minSubtotal) || 0),
     active: true,
     redemptions: 0,
-  };
-  db.coupons = [coupon, ...db.coupons.filter((c) => c.code !== cleanCode)];
-  writeDb(db);
-  logAudit('Store Manager', `Created coupon ${cleanCode} (${coupon.discountPct}% off)`);
+  });
+  store.insertAuditLog('Store Manager', `Created coupon ${cleanCode} (${coupon.discountPct}% off)`);
   res.status(201).json({ coupon });
 });
 
 app.get('/api/orders', (req, res) => {
-  const db = readDb();
-  const email = String(req.query.email || '').trim().toLowerCase();
-  const orders = email
-    ? db.orders.filter((o) => o.customerEmail.toLowerCase() === email)
-    : db.orders;
-  res.json({ orders });
+  const email = String(req.query.email || '').trim();
+  res.json({ orders: store.listOrders(email || undefined) });
 });
 
 app.post('/api/orders', (req, res) => {
@@ -272,12 +229,11 @@ app.post('/api/orders', (req, res) => {
     return;
   }
 
-  const db = readDb();
   const verifiedItems: OrderRecord['items'] = [];
   let subtotal = 0;
 
   for (const raw of items) {
-    const prod = db.products.find((p) => p.id === raw.productId);
+    const prod = store.getProductById(String(raw.productId));
     if (!prod) {
       res.status(400).json({ error: `Invalid product ID: ${raw.productId}` });
       return;
@@ -295,9 +251,10 @@ app.post('/api/orders', (req, res) => {
   }
 
   const code = String(promoCode || '').trim().toUpperCase();
-  const coupon = db.coupons.find((c) => c.code === code && c.active && subtotal >= c.minSubtotal);
+  const coupon = store
+    .listCoupons()
+    .find((c) => c.code === code && c.active && subtotal >= c.minSubtotal);
   const discount = coupon ? Math.round((subtotal * coupon.discountPct) / 100) : 0;
-  if (coupon) coupon.redemptions += 1;
 
   const discounted = subtotal - discount;
   const shipping = discounted >= FREE_SHIPPING_INR ? 0 : SHIPPING_FEE_INR;
@@ -321,34 +278,24 @@ app.post('/api/orders', (req, res) => {
     items: verifiedItems,
   };
 
-  db.orders.unshift(order);
-
-  const user = db.users.find((u) => u.email === order.customerEmail.toLowerCase());
-  if (user) {
-    user.points += 100;
-  }
-
-  writeDb(db);
+  store.createOrderTransaction(order, coupon?.code);
   res.status(201).json({ order });
 });
 
 app.patch('/api/orders/:id/status', (req, res) => {
-  const db = readDb();
-  const order = db.orders.find((o) => o.id === req.params.id);
-  if (!order) {
+  const existing = store.listOrders().find((o) => o.id === req.params.id);
+  if (!existing) {
     res.status(404).json({ error: 'Order not found' });
     return;
   }
-  const nextIdx = Math.min(ORDER_STAGES.length - 1, ORDER_STAGES.indexOf(order.status) + 1);
-  order.status = ORDER_STAGES[nextIdx];
-  writeDb(db);
-  logAudit('Order Manager', `Advanced order ${order.id} to ${order.status}`);
-  res.json({ order });
+  const nextIdx = Math.min(ORDER_STAGES.length - 1, ORDER_STAGES.indexOf(existing.status) + 1);
+  const updated = store.updateOrderStatus(existing.id, ORDER_STAGES[nextIdx]);
+  store.insertAuditLog('Order Manager', `Advanced order ${existing.id} to ${ORDER_STAGES[nextIdx]}`);
+  res.json({ order: updated });
 });
 
 app.get('/api/tickets', (_req, res) => {
-  const db = readDb();
-  res.json({ tickets: db.tickets });
+  res.json({ tickets: store.listTickets() });
 });
 
 app.post('/api/tickets', (req, res) => {
@@ -357,28 +304,24 @@ app.post('/api/tickets', (req, res) => {
     res.status(400).json({ error: 'Name, email, and message are required' });
     return;
   }
-  const db = readDb();
-  const ticket = {
+  const ticket = store.insertTicket({
     id: `TKT-${Math.floor(1000 + Math.random() * 9000)}`,
     name: String(name).trim(),
     email: String(email).trim(),
     topic: String(topic || 'Order Support'),
     message: String(message).trim(),
-    status: 'Open' as const,
+    status: 'Open',
     createdAt: new Date().toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
     }),
-  };
-  db.tickets.unshift(ticket);
-  writeDb(db);
+  });
   res.status(201).json({ ticket });
 });
 
 app.get('/api/audit-logs', (_req, res) => {
-  const db = readDb();
-  res.json({ auditLogs: db.auditLogs });
+  res.json({ auditLogs: store.listAuditLogs() });
 });
 
 app.post('/api/newsletter', (req, res) => {
@@ -387,14 +330,10 @@ app.post('/api/newsletter', (req, res) => {
     res.status(400).json({ error: 'Valid email is required' });
     return;
   }
-  const db = readDb();
-  if (!db.subscribers.includes(email)) {
-    db.subscribers.push(email);
-    writeDb(db);
-  }
+  store.addSubscriber(email);
   res.status(201).json({ subscribed: true, email });
 });
 
 app.listen(PORT, () => {
-  console.log(`7 primee API server listening on http://localhost:${PORT}`);
+  console.log(`7 primee SQLite API server listening on http://localhost:${PORT}`);
 });

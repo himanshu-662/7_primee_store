@@ -600,7 +600,61 @@
     }
   ],
   "users": [],
-  "orders": [],
+  "orders": [
+    {
+      "id": "7P-157456",
+      "createdAt": "Nov 29, 2026",
+      "customerName": "Molkapuri Himanshu",
+      "customerEmail": "molkapurihimanshu@gmail.com",
+      "paymentMethod": "UPI",
+      "subtotal": 2499,
+      "discount": 0,
+      "shipping": 0,
+      "total": 2499,
+      "status": "Payment Confirmed",
+      "items": [
+        {
+          "productId": "qi2-10k-power-bank",
+          "name": "10K Qi2 Magnetic Power Bank",
+          "swatchName": "Space Titanium",
+          "device": "iPhone 16 / 15",
+          "qty": 1,
+          "price": 2499
+        }
+      ]
+    }
+  ],
   "reviews": [],
+  "coupons": [
+    {
+      "code": "PRIME10",
+      "discountPct": 10,
+      "minSubtotal": 0,
+      "active": true,
+      "redemptions": 0
+    },
+    {
+      "code": "FESTIVE15",
+      "discountPct": 15,
+      "minSubtotal": 1999,
+      "active": true,
+      "redemptions": 0
+    }
+  ],
+  "tickets": [],
+  "auditLogs": [
+    {
+      "id": "aud-1795891986941",
+      "actor": "Inventory Manager",
+      "action": "Updated 7P-CB-240 (inStock=true, price=699)",
+      "timestamp": "12:23:06 am"
+    },
+    {
+      "id": "aud-1795891985745",
+      "actor": "Inventory Manager",
+      "action": "Updated 7P-CB-240 (inStock=false, price=699)",
+      "timestamp": "12:23:05 am"
+    }
+  ],
   "subscribers": []
 }
