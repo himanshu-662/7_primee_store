@@ -40,11 +40,41 @@ const STAGES: OrderStatus[] = [
   'Delivered',
 ];
 
-const DEMO_ACCOUNTS: { label: string; role: RoleName; email: string; password: string }[] = [
-  { label: 'Customer', role: 'CUSTOMER', email: 'customer@7primee.store', password: 'Customer@123' },
-  { label: 'Super Admin', role: 'SUPER_ADMIN', email: 'admin@7primee.store', password: 'Admin@123' },
-  { label: 'Store Manager', role: 'STORE_MANAGER', email: 'manager@7primee.store', password: 'Manager@123' },
-  { label: 'Delivery Partner', role: 'DELIVERY_PARTNER', email: 'delivery@7primee.store', password: 'Delivery@123' },
+const DEMO_ACCOUNTS: {
+  label: string;
+  role: RoleName;
+  email: string;
+  password: string;
+  scope: string;
+}[] = [
+  {
+    label: 'Customer',
+    role: 'CUSTOMER',
+    email: 'customer@7primee.store',
+    password: 'Customer@123',
+    scope: 'Orders, local delivery/pickup, returns & invoices',
+  },
+  {
+    label: 'Store Manager',
+    role: 'STORE_MANAGER',
+    email: 'manager@7primee.store',
+    password: 'Manager@123',
+    scope: 'POS billing, inventory, dispatch & delivery assignment',
+  },
+  {
+    label: 'Delivery Partner',
+    role: 'DELIVERY_PARTNER',
+    email: 'delivery@7primee.store',
+    password: 'Delivery@123',
+    scope: 'Assigned deliveries, navigation, proof & COD tracking',
+  },
+  {
+    label: 'Super Admin',
+    role: 'SUPER_ADMIN',
+    email: 'admin@7primee.store',
+    password: 'Admin@123',
+    scope: 'Full RBAC, staff accounts, global settings & audit logs',
+  },
 ];
 
 function downloadInvoice(order: OrderRecord) {
@@ -288,28 +318,65 @@ export const AccountPage: React.FC<Props> = ({
               </button>
             </form>
 
-            <div className="order-card" style={{ gap: 10 }}>
-              <strong style={{ fontSize: 13 }}>Quick Demo Sign-In (4 Primary Roles)</strong>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <div className="order-card" style={{ gap: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                <strong style={{ fontSize: 14 }}>Quick Demo Sign-In (4 Primary Roles)</strong>
+                <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
+                  Server-enforced RBAC · One click to sign in
+                </span>
+              </div>
+              <div className="role-demo-grid">
                 {DEMO_ACCOUNTS.map((demo) => (
                   <button
                     key={demo.role}
                     type="button"
-                    className="btn-glass"
-                    style={{ fontSize: 12, height: 34 }}
+                    className="role-demo-card"
                     onClick={() => handleQuickLogin(demo.email, demo.password)}
                   >
-                    {demo.label}
+                    <div className="role-demo-head">
+                      {demo.role === 'SUPER_ADMIN' && <ShieldCheck size={15} color="#A78BFA" />}
+                      {demo.role === 'STORE_MANAGER' && <Store size={15} color="#60A5FA" />}
+                      {demo.role === 'DELIVERY_PARTNER' && <Truck size={15} color="#4ADE80" />}
+                      {demo.role === 'CUSTOMER' && <User size={15} color="#FACC15" />}
+                      <span>{demo.label}</span>
+                    </div>
+                    <span className="role-demo-meta">{demo.email}</span>
+                    <span className="role-demo-meta">{demo.scope}</span>
                   </button>
                 ))}
               </div>
               <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
-                Staff roles (Super Admin, Store Manager, Delivery Partner) are provisioned internally with server-enforced RBAC.
+                Staff roles (Super Admin, Store Manager, Delivery Partner) are provisioned internally with strict route and API permissions.
               </span>
             </div>
           </div>
         ) : (
           <>
+            {user.role !== 'CUSTOMER' && (
+              <div className="workspace-banner">
+                <div>
+                  <strong style={{ fontSize: 14, display: 'block' }}>
+                    Active Role Workspace: {user.role.replace('_', ' ')}
+                  </strong>
+                  <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
+                    {user.role === 'SUPER_ADMIN' &&
+                      'Full access to staff accounts, store settings, audit logs, inventory, and all orders.'}
+                    {user.role === 'STORE_MANAGER' &&
+                      'Access to POS billing, online & pickup order processing, delivery dispatch, and inventory.'}
+                    {user.role === 'DELIVERY_PARTNER' &&
+                      'Access to your assigned deliveries, navigation links, proof notes, and COD collection.'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="ref-cta-btn"
+                  onClick={() => onOpenRoleDashboard(user.role)}
+                >
+                  Open Workspace
+                </button>
+              </div>
+            )}
+
             <div className="page-tabs">
               <button
                 type="button"

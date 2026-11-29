@@ -12,6 +12,7 @@ import {
   Search,
   ShoppingCart,
   Sun,
+  User,
   X,
   Zap,
 } from 'lucide-react';
@@ -531,7 +532,25 @@ export function App() {
               onClick={() => navigate('/account')}
             >
               <span>Hello, {user ? user.name.split(' ')[0] : 'Sign in'}</span>
-              <strong>Account &amp; Orders</strong>
+              <strong>
+                {user?.role === 'SUPER_ADMIN'
+                  ? 'Super Admin'
+                  : user?.role === 'STORE_MANAGER'
+                  ? 'Store Manager'
+                  : user?.role === 'DELIVERY_PARTNER'
+                  ? 'Delivery Partner'
+                  : 'Account & Orders'}
+              </strong>
+            </button>
+
+            <button
+              type="button"
+              className="ref-icon-only mobile-account-btn"
+              onClick={() => navigate('/account')}
+              aria-label="Account and role portal"
+              title="Account & Role Portal"
+            >
+              <User size={17} />
             </button>
 
             <button
@@ -666,7 +685,7 @@ export function App() {
               {user?.role === 'SUPER_ADMIN' && (
                 <button
                   type="button"
-                  className={`dual-sub-link ${location.pathname === '/admin' ? 'active' : ''}`}
+                  className={`dual-portal-pill ${location.pathname === '/admin' ? 'active' : ''}`}
                   onClick={() => navigate('/admin')}
                 >
                   Admin Console
@@ -675,7 +694,7 @@ export function App() {
               {(user?.role === 'STORE_MANAGER' || user?.role === 'SUPER_ADMIN') && (
                 <button
                   type="button"
-                  className={`dual-sub-link ${location.pathname === '/manager' ? 'active' : ''}`}
+                  className={`dual-portal-pill ${location.pathname === '/manager' ? 'active' : ''}`}
                   onClick={() => navigate('/manager')}
                 >
                   Manager &amp; POS
@@ -684,7 +703,7 @@ export function App() {
               {user?.role === 'DELIVERY_PARTNER' && (
                 <button
                   type="button"
-                  className={`dual-sub-link ${location.pathname === '/delivery' ? 'active' : ''}`}
+                  className={`dual-portal-pill ${location.pathname === '/delivery' ? 'active' : ''}`}
                   onClick={() => navigate('/delivery')}
                 >
                   Delivery Portal
@@ -784,6 +803,7 @@ export function App() {
             element={
               <CartPage
                 items={cart}
+                user={user}
                 onBack={() => navigate('/')}
                 onUpdateQty={handleUpdateQty}
                 onRemove={handleRemoveItem}

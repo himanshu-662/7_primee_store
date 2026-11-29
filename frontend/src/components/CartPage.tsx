@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2, ShoppingBag, Trash2 } from 'lucide-react';
 import type { CartItem } from './CartDrawer';
-import type { OrderRecord } from '../types/store';
+import type { AuthUser, OrderRecord } from '../types/store';
 import { formatINR, FREE_SHIPPING_INR, SHIPPING_FEE_INR } from '../utils/currency';
 import { api } from '../api/client';
 import { ProductIllustration } from './ProductIllustration';
 
 interface Props {
   items: CartItem[];
+  user?: AuthUser | null;
   onBack: () => void;
   onUpdateQty: (key: string, delta: number) => void;
   onRemove: (key: string) => void;
@@ -18,6 +19,7 @@ interface Props {
 
 export const CartPage: React.FC<Props> = ({
   items,
+  user,
   onBack,
   onUpdateQty,
   onRemove,
@@ -30,9 +32,9 @@ export const CartPage: React.FC<Props> = ({
   const [promoError, setPromoError] = useState('');
   const [checkoutStep, setCheckoutStep] = useState<'cart' | 'form' | 'confirmed'>('cart');
   const [orderId, setOrderId] = useState('');
-  const [customerName, setCustomerName] = useState('');
-  const [customerEmail, setCustomerEmail] = useState('');
-  const [shippingAddress, setShippingAddress] = useState('');
+  const [customerName, setCustomerName] = useState(user?.name ?? '');
+  const [customerEmail, setCustomerEmail] = useState(user?.email ?? '');
+  const [shippingAddress, setShippingAddress] = useState(user?.addresses?.[0] ?? '');
   const [fulfillmentType, setFulfillmentType] = useState<'delivery' | 'pickup'>('delivery');
   const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'Card' | 'COD'>('UPI');
 
@@ -221,7 +223,7 @@ export const CartPage: React.FC<Props> = ({
                   </div>
                 </div>
                 {fulfillmentType === 'delivery' ? (
-                  <label className="field-label">
+                  <div className="field-label">
                     Shipping Address
                     <input
                       required
@@ -230,7 +232,22 @@ export const CartPage: React.FC<Props> = ({
                       onChange={(e) => setShippingAddress(e.target.value)}
                       placeholder="420 Indiranagar 100ft Rd, Bengaluru 560038"
                     />
-                  </label>
+                    {user && user.addresses.length > 0 && (
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+                        {user.addresses.map((addr, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            className={`mini-tab ${shippingAddress === addr ? 'active' : ''}`}
+                            style={{ fontSize: 11, padding: '4px 10px' }}
+                            onClick={() => setShippingAddress(addr)}
+                          >
+                            {addr}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 ) : (
                   <div className="order-card" style={{ padding: 12, fontSize: 13 }}>
                     <strong>Store Pickup Location</strong>
