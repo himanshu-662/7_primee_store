@@ -20,6 +20,12 @@ export interface Swatch {
   hex: string;
 }
 
+export interface ProductImageSlide {
+  url: string;
+  label: string;
+  viewMode: 'hero' | 'angle' | 'detail' | 'lifestyle';
+}
+
 export interface Product {
   id: string;
   sku: string;
@@ -52,6 +58,11 @@ export interface Product {
     | 'mount-desk'
     | 'screen-armor'
     | 'audio-dac';
+  images?: ProductImageSlide[];
+  highlights?: string[];
+  inTheBox?: string[];
+  warranty?: string;
+  manufacturer?: string;
 }
 
 export const CATEGORIES: Category[] = [

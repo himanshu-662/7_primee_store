@@ -1,3 +1,9 @@
+export interface ProductImageSlide {
+  url: string;
+  label: string;
+  viewMode: 'hero' | 'angle' | 'detail' | 'lifestyle';
+}
+
 export interface ProductRecord {
   id: string;
   sku: string;
@@ -18,6 +24,79 @@ export interface ProductRecord {
   swatches: { name: string; hex: string }[];
   specs: { label: string; value: string }[];
   visualType: string;
+  images?: ProductImageSlide[];
+  highlights?: string[];
+  inTheBox?: string[];
+  warranty?: string;
+  manufacturer?: string;
+}
+
+const VISUAL_TO_IMAGE: Record<string, string> = {
+  'case-aramid': '/images/case-aramid.jpg',
+  'case-clear': '/images/case-aramid.jpg',
+  'charger-65w': '/images/charger-65w.jpg',
+  'charger-30w': '/images/charger-65w.jpg',
+  'powerbank-qi2': '/images/powerbank-qi2.jpg',
+  'powerbank-20k': '/images/powerbank-qi2.jpg',
+  'cable-240w': '/images/cable-240w.jpg',
+  'cable-90deg': '/images/cable-240w.jpg',
+  'mount-desk': '/images/mount-desk.jpg',
+  'mount-car': '/images/mount-desk.jpg',
+  'screen-armor': '/images/case-aramid.jpg',
+  'audio-dac': '/images/audio-dac.jpg',
+};
+
+export function enrichProductDetails(p: ProductRecord): ProductRecord {
+  const primaryImg = VISUAL_TO_IMAGE[p.visualType] || '/images/case-aramid.jpg';
+  const secondaryImg =
+    p.category === 'Cases'
+      ? '/images/mount-desk.jpg'
+      : p.category === 'Chargers'
+      ? '/images/cable-240w.jpg'
+      : p.category === 'Power'
+      ? '/images/charger-65w.jpg'
+      : p.category === 'Cables'
+      ? '/images/powerbank-qi2.jpg'
+      : p.category === 'Mounts'
+      ? '/images/case-aramid.jpg'
+      : '/images/cable-240w.jpg';
+
+  const images: ProductImageSlide[] =
+    p.images && p.images.length > 0
+      ? p.images
+      : [
+          { url: primaryImg, label: 'Studio Front View', viewMode: 'hero' },
+          { url: primaryImg, label: 'Close-Up Material & Finish', viewMode: 'detail' },
+          { url: secondaryImg, label: 'Desk & Daily Setup', viewMode: 'lifestyle' },
+          { url: primaryImg, label: 'Angled Profile & Ports', viewMode: 'angle' },
+        ];
+
+  const highlights: string[] =
+    p.highlights && p.highlights.length > 0
+      ? p.highlights
+      : [
+          p.tagline,
+          ...p.specs.slice(0, 3).map((s) => `${s.label}: ${s.value}`),
+          `Compatible with ${p.devices.join(', ')}`,
+        ];
+
+  const inTheBox: string[] =
+    p.inTheBox && p.inTheBox.length > 0
+      ? p.inTheBox
+      : [
+          `1 × ${p.name}`,
+          '1 × Quick-Start & Compatibility Guide',
+          '1 × 24-Month Replacement Warranty Card',
+        ];
+
+  return {
+    ...p,
+    images,
+    highlights,
+    inTheBox,
+    warranty: p.warranty || '24 Months 7 primee Replacement Warranty',
+    manufacturer: p.manufacturer || '7 primee Hardware Labs, Bengaluru',
+  };
 }
 
 export const SEED_PRODUCTS: ProductRecord[] = [

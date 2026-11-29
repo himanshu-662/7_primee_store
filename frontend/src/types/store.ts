@@ -120,3 +120,10 @@ export interface RecentlyViewedEntry {
   product: Product;
   swatch: Swatch;
 }
+
+export interface NlpRecommendation {
+  product: Product;
+  score: number;
+  matchPct: number;
+  matchedTerms: string[];
+}

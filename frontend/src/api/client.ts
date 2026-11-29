@@ -4,6 +4,7 @@ import type {
   AuthUser,
   CouponRecord,
   DeliveryAssignmentRecord,
+  NlpRecommendation,
   OrderRecord,
   OrderStatus,
   ProductReview,
@@ -84,6 +85,14 @@ export const api = {
   async getProducts() {
     const data = await request<{ products: Product[] }>('/products');
     return data?.products ?? null;
+  },
+
+  async getProductDetail(id: string) {
+    return request<{
+      product: Product;
+      reviews: ProductReview[];
+      recommendations: NlpRecommendation[];
+    }>(`/products/${encodeURIComponent(id)}`);
   },
 
   async createProduct(payload: {

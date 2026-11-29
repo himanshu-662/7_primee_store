@@ -2,7 +2,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { SEED_PRODUCTS, type ProductRecord } from './seed.js';
+import {
+  SEED_PRODUCTS,
+  enrichProductDetails,
+  type ProductImageSlide,
+  type ProductRecord,
+} from './seed.js';
 import { PRIMARY_ROLES, ROLE_PERMISSIONS, type RoleName } from './rbac.js';
 
 export interface UserRecord {
@@ -324,6 +329,11 @@ ensureColumn('users', 'active', 'INTEGER NOT NULL DEFAULT 1');
 ensureColumn('users', 'created_at', "TEXT NOT NULL DEFAULT ''");
 ensureColumn('orders', 'fulfillment_type', "TEXT NOT NULL DEFAULT 'delivery'");
 ensureColumn('orders', 'order_channel', "TEXT NOT NULL DEFAULT 'online'");
+ensureColumn('products', 'images_json', "TEXT NOT NULL DEFAULT '[]'");
+ensureColumn('products', 'highlights_json', "TEXT NOT NULL DEFAULT '[]'");
+ensureColumn('products', 'in_the_box_json', "TEXT NOT NULL DEFAULT '[]'");
+ensureColumn('products', 'warranty', "TEXT NOT NULL DEFAULT '24 Months 7 primee Replacement Warranty'");
+ensureColumn('products', 'manufacturer', "TEXT NOT NULL DEFAULT '7 primee Hardware Labs, Bengaluru'");
 
 function seedRbacAndAccounts() {
   const roleDesc: Record<RoleName, string> = {
@@ -444,16 +454,61 @@ function seedInitialData() {
       INSERT INTO products (
         id, sku, brand, name, category, price, compare_at_price,
         rating, review_count, in_stock, is_new, is_best_seller, badge,
-        tagline, description, devices_json, swatches_json, specs_json, visual_type
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        tagline, description, devices_json, swatches_json, specs_json, visual_type,
+        images_json, highlights_json, in_the_box_json, warranty, manufacturer
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
-    for (const p of SEED_PRODUCTS) {
+    for (const raw of SEED_PRODUCTS) {
+      const p = enrichProductDetails(raw);
       stmt.run(
         p.id, p.sku, p.brand, p.name, p.category, p.price, p.compareAtPrice ?? null,
         p.rating, p.reviewCount, p.inStock ? 1 : 0, p.isNew ? 1 : 0, p.isBestSeller ? 1 : 0,
         p.badge ?? null, p.tagline, p.description,
-        JSON.stringify(p.devices), JSON.stringify(p.swatches), JSON.stringify(p.specs), p.visualType
+        JSON.stringify(p.devices), JSON.stringify(p.swatches), JSON.stringify(p.specs), p.visualType,
+        JSON.stringify(p.images), JSON.stringify(p.highlights), JSON.stringify(p.inTheBox),
+        p.warranty ?? '24 Months 7 primee Replacement Warranty',
+        p.manufacturer ?? '7 primee Hardware Labs, Bengaluru'
       );
+    }
+  } else {
+    // Backfill newly added rich product detail columns for existing SQLite rows
+    const existingRows = db.prepare('SELECT * FROM products').all();
+    for (const row of existingRows) {
+      const imgs = JSON.parse(String(row.images_json || '[]')) as ProductImageSlide[];
+      if (imgs.length === 0) {
+        const mapped = enrichProductDetails(mapProduct(row));
+        db.prepare(
+          `UPDATE products
+           SET images_json = ?, highlights_json = ?, in_the_box_json = ?, warranty = ?, manufacturer = ?
+           WHERE id = ?`
+        ).run(
+          JSON.stringify(mapped.images),
+          JSON.stringify(mapped.highlights),
+          JSON.stringify(mapped.inTheBox),
+          mapped.warranty ?? '24 Months 7 primee Replacement Warranty',
+          mapped.manufacturer ?? '7 primee Hardware Labs, Bengaluru',
+          mapped.id
+        );
+      }
+    }
+  }
+
+  const revCount = db.prepare('SELECT COUNT(*) AS cnt FROM reviews').get();
+  if (Number(revCount?.cnt ?? 0) === 0) {
+    const revStmt = db.prepare(`
+      INSERT INTO reviews (id, product_id, author, device, rating, comment, helpful, verified, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+    `);
+    const seedReviews: [string, string, string, string, number, string, number, string][] = [
+      ['rev_seed_1', 'maglock-aramid-case', 'Rohan Kulkarni', 'iPhone 16 / 15', 5, 'Ultra-thin aramid weave feels grippy without bulk and locks firmly onto my Qi2 desk dock.', 18, 'Nov 12, 2026'],
+      ['rev_seed_2', 'maglock-aramid-case', 'Sneha Iyer', 'Galaxy S25 / S24', 5, 'CNC camera rim sits higher than the lenses and the N52 magnet ring is rock solid in the car.', 11, 'Nov 19, 2026'],
+      ['rev_seed_3', 'gan-65w-charger', 'Karthik Rao', 'USB-C Universal', 5, 'Replaced both my laptop brick and phone adapter with this one pocketable 65W GaN charger.', 24, 'Nov 10, 2026'],
+      ['rev_seed_4', 'qi2-10k-powerbank', 'Ananya Sharma', 'iPhone 16 / 15', 5, 'True 15W Qi2 snapping speed with zero heat spike. Fits comfortably in jeans.', 15, 'Nov 15, 2026'],
+      ['rev_seed_5', 'usb-c-240w-braided', 'Devansh Patel', 'USB-C Universal', 4, 'Thick aramid braid and E-Marker chip holds 100W+ steady on my MacBook Pro.', 9, 'Nov 18, 2026'],
+      ['rev_seed_6', 'usb-c-dac-earbuds', 'Meera Krishnan', 'Pixel 9', 5, 'Clean 32-bit DAC output with zero hiss and braided cable doesn’t tangle in my bag.', 13, 'Nov 21, 2026'],
+    ];
+    for (const r of seedReviews) {
+      revStmt.run(...r);
     }
   }
 
@@ -472,7 +527,7 @@ function seedInitialData() {
 seedInitialData();
 
 function mapProduct(row: Record<string, unknown>): ProductRecord {
-  return {
+  const base: ProductRecord = {
     id: String(row.id),
     sku: String(row.sku),
     brand: String(row.brand),
@@ -492,7 +547,13 @@ function mapProduct(row: Record<string, unknown>): ProductRecord {
     swatches: JSON.parse(String(row.swatches_json)) as { name: string; hex: string }[],
     specs: JSON.parse(String(row.specs_json)) as { label: string; value: string }[],
     visualType: String(row.visual_type),
+    images: JSON.parse(String(row.images_json || '[]')) as ProductImageSlide[],
+    highlights: JSON.parse(String(row.highlights_json || '[]')) as string[],
+    inTheBox: JSON.parse(String(row.in_the_box_json || '[]')) as string[],
+    warranty: row.warranty ? String(row.warranty) : undefined,
+    manufacturer: row.manufacturer ? String(row.manufacturer) : undefined,
   };
+  return enrichProductDetails(base);
 }
 
 function mapUser(row: Record<string, unknown>): UserRecord {
@@ -573,18 +634,23 @@ export const store = {
     return row ? mapProduct(row) : undefined;
   },
 
-  insertProduct(p: ProductRecord): ProductRecord {
+  insertProduct(raw: ProductRecord): ProductRecord {
+    const p = enrichProductDetails(raw);
     db.prepare(`
       INSERT INTO products (
         id, sku, brand, name, category, price, compare_at_price,
         rating, review_count, in_stock, is_new, is_best_seller, badge,
-        tagline, description, devices_json, swatches_json, specs_json, visual_type
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        tagline, description, devices_json, swatches_json, specs_json, visual_type,
+        images_json, highlights_json, in_the_box_json, warranty, manufacturer
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       p.id, p.sku, p.brand, p.name, p.category, p.price, p.compareAtPrice ?? null,
       p.rating, p.reviewCount, p.inStock ? 1 : 0, p.isNew ? 1 : 0, p.isBestSeller ? 1 : 0,
       p.badge ?? null, p.tagline, p.description,
-      JSON.stringify(p.devices), JSON.stringify(p.swatches), JSON.stringify(p.specs), p.visualType
+      JSON.stringify(p.devices), JSON.stringify(p.swatches), JSON.stringify(p.specs), p.visualType,
+      JSON.stringify(p.images), JSON.stringify(p.highlights), JSON.stringify(p.inTheBox),
+      p.warranty ?? '24 Months 7 primee Replacement Warranty',
+      p.manufacturer ?? '7 primee Hardware Labs, Bengaluru'
     );
     return p;
   },

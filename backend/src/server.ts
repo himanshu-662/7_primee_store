@@ -1,6 +1,7 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
 import { store, type OrderRecord, type OrderStatus, type UserRecord } from './db.js';
+import { recommendProductsNlp } from './nlp.js';
 import { hasPermission, type PermissionKey, type RoleName } from './rbac.js';
 import type { ProductRecord } from './seed.js';
 
@@ -116,13 +117,25 @@ app.get('/api/products', (req, res) => {
 });
 
 app.get('/api/products/:id', (req, res) => {
-  const product = store.getProductById(req.params.id);
+  const product = store.getProductById(String(req.params.id));
   if (!product) {
     res.status(404).json({ error: 'Product not found' });
     return;
   }
   const reviews = store.listReviews(product.id);
-  res.json({ product, reviews });
+  const recommendations = recommendProductsNlp(product, store.listProducts(), 4);
+  res.json({ product, reviews, recommendations });
+});
+
+app.get('/api/products/:id/recommendations', (req, res) => {
+  const product = store.getProductById(String(req.params.id));
+  if (!product) {
+    res.status(404).json({ error: 'Product not found' });
+    return;
+  }
+  const limit = Math.min(8, Math.max(1, Number(req.query.limit) || 4));
+  const recommendations = recommendProductsNlp(product, store.listProducts(), limit);
+  res.json({ recommendations });
 });
 
 app.post('/api/products', requireAnyPermission('products:write'), (req: AuthedRequest, res) => {
