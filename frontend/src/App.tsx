@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -38,6 +38,8 @@ import {
 import type { AuthUser, OrderRecord, ProductReview, RecentlyViewedEntry, RoleName } from './types/store';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { api } from './api/client';
+import { formatINR } from './utils/currency';
+import { ProductIllustration } from './components/ProductIllustration';
 import { ProductCard } from './components/ProductCard';
 import { type CartItem } from './components/CartDrawer';
 import { BentoHero } from './components/BentoHero';
@@ -151,6 +153,36 @@ export function App() {
 
   const [isCmdOpen, setIsCmdOpen] = useState(false);
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const searchWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  const searchSuggestions = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) {
+      return catalogProducts.filter((p) => p.isBestSeller || p.isNew).slice(0, 4);
+    }
+    return catalogProducts
+      .filter(
+        (p) =>
+          (category === 'All' || p.category === category) &&
+          (p.name.toLowerCase().includes(q) ||
+            p.tagline.toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q) ||
+            p.brand.toLowerCase().includes(q) ||
+            p.devices.some((d) => d.toLowerCase().includes(q)))
+      )
+      .slice(0, 5);
+  }, [catalogProducts, search, category]);
 
   const [toast, setToast] = useState<string | null>(null);
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -469,55 +501,144 @@ export function App() {
             </button>
           </div>
 
-          <form
-            className="dual-search-bar"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const params = new URLSearchParams();
-              if (search.trim()) params.set('q', search.trim());
-              if (category !== 'All') params.set('category', category);
-              const qs = params.toString();
-              navigate(qs ? `/search?${qs}` : '/search');
-            }}
-          >
-            <select
-              className="dual-search-scope"
-              value={category}
-              onChange={(e) => setCategory(e.target.value as Category)}
-              aria-label="Search category scope"
-            >
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-
-            <input
-              type="search"
-              className="dual-search-input"
-              placeholder="Search 7 primee cases, 65W GaN, Qi2, cables..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
+          <div className="dual-search-wrap" ref={searchWrapRef}>
+            <form
+              className="dual-search-bar"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSearchFocused(false);
+                const params = new URLSearchParams();
+                if (search.trim()) params.set('q', search.trim());
+                if (category !== 'All') params.set('category', category);
+                const qs = params.toString();
+                navigate(qs ? `/search?${qs}` : '/search');
               }}
-              aria-label="Search for mobile accessories"
-            />
-
-            <button
-              type="button"
-              className="cmd-kbd"
-              style={{ right: 50 }}
-              onClick={() => setIsCmdOpen(true)}
-              title="Open Quick Search (Ctrl+K)"
             >
-              Ctrl K
-            </button>
+              <select
+                className="dual-search-scope"
+                value={category}
+                onChange={(e) => setCategory(e.target.value as Category)}
+                aria-label="Search category scope"
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
 
-            <button type="submit" className="dual-search-submit" aria-label="Search">
-              <Search size={16} />
-            </button>
-          </form>
+              <input
+                type="search"
+                className="dual-search-input"
+                placeholder="Search 7 primee cases, 65W GaN, Qi2, cables..."
+                value={search}
+                onFocus={() => setSearchFocused(true)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setSearchFocused(false);
+                }}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setSearchFocused(true);
+                }}
+                aria-label="Search for mobile accessories"
+              />
+
+              <button
+                type="button"
+                className="cmd-kbd"
+                style={{ right: 50 }}
+                onClick={() => setIsCmdOpen(true)}
+                title="Open Quick Search (Ctrl+K)"
+              >
+                Ctrl K
+              </button>
+
+              <button type="submit" className="dual-search-submit" aria-label="Search">
+                <Search size={16} />
+              </button>
+            </form>
+
+            {searchFocused && (
+              <div className="search-suggestions-dropdown" role="listbox" aria-label="Search recommendations">
+                {!search.trim() && (
+                  <div>
+                    <div className="search-sugg-heading">Trending Searches</div>
+                    <div className="search-sugg-chips">
+                      {['65W GaN', 'Aramid Case', 'Qi2', '240W Cable', 'USB-C Audio', 'Car Mount'].map(
+                        (term) => (
+                          <button
+                            key={term}
+                            type="button"
+                            className="mini-tab"
+                            onClick={() => {
+                              setSearch(term);
+                              setSearchFocused(false);
+                              navigate(`/search?q=${encodeURIComponent(term)}`);
+                            }}
+                          >
+                            {term}
+                          </button>
+                        )
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <div className="search-sugg-heading">
+                  {search.trim() ? 'Recommended Matches' : 'Popular Accessories'}
+                </div>
+
+                {searchSuggestions.length === 0 ? (
+                  <div style={{ padding: '8px 10px', fontSize: 12, color: 'var(--ink-muted)' }}>
+                    No direct matches. Press Enter to see all search options.
+                  </div>
+                ) : (
+                  searchSuggestions.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className="search-sugg-item"
+                      onClick={() => {
+                        setSearchFocused(false);
+                        openQuickView(p);
+                      }}
+                    >
+                      <div className="search-sugg-left">
+                        <div className="search-sugg-thumb">
+                          <ProductIllustration
+                            type={p.visualType}
+                            accentHex={p.swatches[0]?.hex ?? '#8B5CF6'}
+                            size="sm"
+                          />
+                        </div>
+                        <div className="search-sugg-text">
+                          <strong>{p.name}</strong>
+                          <span>{p.category} · ★ {p.rating.toFixed(1)}</span>
+                        </div>
+                      </div>
+                      <span className="search-sugg-price">{formatINR(p.price)}</span>
+                    </button>
+                  ))
+                )}
+
+                {search.trim() && (
+                  <button
+                    type="button"
+                    className="search-sugg-footer"
+                    onClick={() => {
+                      setSearchFocused(false);
+                      const params = new URLSearchParams();
+                      params.set('q', search.trim());
+                      if (category !== 'All') params.set('category', category);
+                      navigate(`/search?${params.toString()}`);
+                    }}
+                  >
+                    See all results for &ldquo;{search.trim()}&rdquo; →
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
 
           <div className="dual-nav-right">
             <button

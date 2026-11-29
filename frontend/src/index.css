@@ -2790,9 +2790,15 @@ a {
   font-size: 12px;
 }
 
-.dual-search-bar {
+.dual-search-wrap {
   position: relative;
   flex: 1;
+  min-width: 0;
+}
+
+.dual-search-bar {
+  position: relative;
+  width: 100%;
   display: flex;
   align-items: center;
   height: 40px;
@@ -2951,6 +2957,7 @@ a {
     height: auto;
     padding: 10px 0;
   }
+  .dual-search-wrap,
   .dual-search-bar {
     order: 3;
     flex-basis: 100%;
@@ -4030,4 +4037,122 @@ a {
   opacity: 0.85;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+
+/* Search Bar Instant Recommendations Dropdown */
+.search-suggestions-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 90;
+  max-height: 70vh;
+  overflow-y: auto;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.search-sugg-heading {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  padding: 2px 6px;
+}
+
+.search-sugg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 4px 4px;
+}
+
+.search-sugg-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-sugg-item:hover {
+  background: rgba(139, 92, 246, 0.14);
+}
+
+.search-sugg-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.search-sugg-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.search-sugg-text {
+  min-width: 0;
+}
+
+.search-sugg-text strong {
+  display: block;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-sugg-text span {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.search-sugg-price {
+  font-size: 13px;
+  font-weight: 700;
+  color: #a78bfa;
+  flex-shrink: 0;
+}
+
+:root[data-theme='light'] .search-sugg-price {
+  color: #6d28d9;
+}
+
+.search-sugg-footer {
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 10px 10px;
+  background: transparent;
+  color: #a78bfa;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+:root[data-theme='light'] .search-sugg-footer {
+  color: #6d28d9;
 }
