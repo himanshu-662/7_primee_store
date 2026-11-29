@@ -251,6 +251,33 @@ export const StoreManagerDashboard: React.FC<Props> = ({
                   </button>
                 </div>
 
+                <div className="pos-quick-grid" aria-label="Quick tap POS products">
+                  {products.slice(0, 6).map((p) => {
+                    const inBillQty = posItems.find((i) => i.product.id === p.id)?.qty ?? 0;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className={`pos-quick-tile ${inBillQty > 0 ? 'active' : ''}`}
+                        onClick={() => {
+                          setPosItems((prev) => {
+                            const idx = prev.findIndex((i) => i.product.id === p.id);
+                            if (idx >= 0) {
+                              return prev.map((i, k) => (k === idx ? { ...i, qty: i.qty + 1 } : i));
+                            }
+                            return [...prev, { product: p, qty: 1 }];
+                          });
+                        }}
+                      >
+                        <strong>{p.name}</strong>
+                        <span>
+                          {formatINR(p.price)} {inBillQty > 0 ? `· ${inBillQty} in bill` : ''}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
                 {posItems.length > 0 && (
                   <div className="admin-table-wrap">
                     <table className="admin-table">

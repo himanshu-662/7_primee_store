@@ -3373,3 +3373,289 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Amazon & Flipkart-Inspired Mobile App Experience (<= 768px) */
+.mobile-deliver-strip,
+.mobile-cat-rail,
+.mobile-filter-strip,
+.pdp-mobile-sticky-bar {
+  display: none;
+}
+
+.mobile-filter-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(5, 5, 12, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.mobile-filter-sheet {
+  width: 100%;
+  max-width: 540px;
+  max-height: 82vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-top: 1px solid var(--border-strong);
+  border-radius: 20px 20px 0 0;
+  padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 16px;
+}
+
+.pos-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.pos-quick-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.pos-quick-tile:hover,
+.pos-quick-tile.active {
+  border-color: var(--accent-bright);
+  background: rgba(139, 92, 246, 0.14);
+}
+
+.pos-quick-tile strong {
+  font-size: 13px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pos-quick-tile span {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 768px) {
+  .mobile-deliver-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 14px;
+    border: none;
+    border-top: 1px solid var(--border);
+    background: rgba(139, 92, 246, 0.08);
+    color: var(--ink);
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .mobile-deliver-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .mobile-deliver-left span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-cat-rail {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 12px 14px 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mobile-cat-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-cat-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mobile-cat-pill.active {
+    color: var(--ink);
+  }
+
+  .mobile-cat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #a78bfa;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+
+  .mobile-cat-pill.active .mobile-cat-icon {
+    border-color: var(--accent-bright);
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(109, 40, 217, 0.18));
+    color: #ffffff;
+  }
+
+  .ref-toolbar-controls {
+    display: none;
+  }
+
+  .mobile-filter-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 6px 0 12px;
+    scrollbar-width: none;
+  }
+
+  .mobile-filter-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mobile-filter-chip.active {
+    border-color: var(--accent-bright);
+    background: rgba(139, 92, 246, 0.16);
+  }
+
+  /* 2-Column Flipkart/Amazon Mobile Product Grid */
+  .ref-deals-grid,
+  .ref-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .ref-card {
+    border-radius: 14px;
+  }
+
+  .ref-card-media {
+    height: 142px !important;
+    padding: 10px !important;
+  }
+
+  .ref-card-body {
+    padding: 10px !important;
+    gap: 6px !important;
+  }
+
+  .ref-card-title {
+    font-size: 13px !important;
+    line-height: 1.3 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .ref-card-tagline,
+  .ref-compare-btn {
+    display: none !important;
+  }
+
+  .ref-price {
+    font-size: 15px !important;
+  }
+
+  .ref-card .ref-cta-btn,
+  .ref-card .ref-add-cart-btn {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+  }
+
+  .ref-card-head {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 4px !important;
+  }
+
+  .ref-card-bottom-row {
+    flex-wrap: wrap;
+    gap: 6px !important;
+  }
+
+  .swatch-btn {
+    width: 14px;
+    height: 14px;
+  }
+
+  .pdp-mobile-sticky-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(58px + env(safe-area-inset-bottom));
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(11, 11, 20, 0.96);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border-strong);
+  }
+
+  :root[data-theme='light'] .pdp-mobile-sticky-bar {
+    background: rgba(255, 255, 255, 0.96);
+  }
+
+  .pdp-mobile-sticky-bar button {
+    flex: 1;
+    height: 42px;
+    justify-content: center;
+  }
+
+  .pos-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

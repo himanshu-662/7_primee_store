@@ -292,6 +292,7 @@ export const ProductDetailPage: React.FC<Props> = ({
             <span><Truck size={14} /> Free delivery above {formatINR(FREE_SHIPPING_INR)}</span>
             <span><ShieldCheck size={14} /> 2-Year Swap Warranty</span>
             <span><Check size={14} /> 7-Day Easy Returns</span>
+            <span><MapPin size={14} /> Store Pickup ready in 2 hrs</span>
           </div>
 
           <div className="specs-table">
@@ -429,6 +430,25 @@ export const ProductDetailPage: React.FC<Props> = ({
           </div>
         </section>
       )}
+      {/* Sticky Mobile Dual-Action Bar (Flipkart / Amazon Pattern) */}
+      <div className="pdp-mobile-sticky-bar">
+        <button
+          type="button"
+          className="btn-glass"
+          onClick={() => onAddToCart(product, swatch, device, qty)}
+        >
+          <ShoppingCart size={15} />
+          <span>Add to Bag</span>
+        </button>
+        <button
+          type="button"
+          className="ref-cta-btn"
+          onClick={() => onBuyNow(product, swatch, device, qty)}
+        >
+          <Zap size={15} />
+          <span>Buy Now · {formatINR(product.price * qty)}</span>
+        </button>
+      </div>
     </div>
   );
 };

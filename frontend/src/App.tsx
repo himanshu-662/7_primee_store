@@ -3,9 +3,14 @@ import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
+  BatteryCharging,
   Bell,
+  Cable,
+  Car,
+  ChevronRight,
   Flame,
   GitCompareArrows,
+  Headphones,
   Heart,
   Home,
   LayoutDashboard,
@@ -13,6 +18,9 @@ import {
   Moon,
   Search,
   ShoppingCart,
+  SlidersHorizontal,
+  Smartphone,
+  Sparkles,
   Sun,
   User,
   X,
@@ -139,6 +147,7 @@ export function App() {
   }, [theme]);
 
   const [isCmdOpen, setIsCmdOpen] = useState(false);
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 
   const [toast, setToast] = useState<string | null>(null);
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -581,6 +590,26 @@ export function App() {
           </div>
         </div>
 
+        {/* Amazon-Inspired Mobile Deliver-To Strip */}
+        <button
+          type="button"
+          className="mobile-deliver-strip"
+          onClick={() => navigate('/account')}
+        >
+          <div className="mobile-deliver-left">
+            <MapPin size={14} color="#A78BFA" />
+            <span>
+              Deliver to{' '}
+              <strong>
+                {user?.addresses?.[0]
+                  ? user.addresses[0]
+                  : 'Bengaluru 560038 · Fast Dispatch'}
+              </strong>
+            </span>
+          </div>
+          <ChevronRight size={14} color="#A78BFA" />
+        </button>
+
         {/* Row 2: Secondary Category & Store Links Bar */}
         <div className="dual-nav-sub">
           <div className="container dual-nav-sub-inner">
@@ -1014,6 +1043,34 @@ export function App() {
             path="*"
             element={
               <>
+                {/* Flipkart-Inspired Mobile Category Icon Rail */}
+                <div className="mobile-cat-rail" aria-label="Quick category rail">
+                  {(
+                    [
+                      { cat: 'All' as Category, label: 'All Gear', icon: <Sparkles size={18} /> },
+                      { cat: 'Cases' as Category, label: 'Cases', icon: <Smartphone size={18} /> },
+                      { cat: 'Chargers' as Category, label: 'Chargers', icon: <Zap size={18} /> },
+                      { cat: 'Power' as Category, label: 'Power', icon: <BatteryCharging size={18} /> },
+                      { cat: 'Cables' as Category, label: 'Cables', icon: <Cable size={18} /> },
+                      { cat: 'Mounts' as Category, label: 'Mounts', icon: <Car size={18} /> },
+                      { cat: 'Audio' as Category, label: 'Audio', icon: <Headphones size={18} /> },
+                    ]
+                  ).map((item) => (
+                    <button
+                      key={item.cat}
+                      type="button"
+                      className={`mobile-cat-pill ${category === item.cat ? 'active' : ''}`}
+                      onClick={() => {
+                        setCategory(item.cat);
+                        document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                    >
+                      <span className="mobile-cat-icon">{item.icon}</span>
+                      <span>{item.label}</span>
+                    </button>
+                  ))}
+                </div>
+
                 <BentoHero
                   activeCategory={category}
                   onSelectCategory={setCategory}
@@ -1102,6 +1159,41 @@ export function App() {
                         ariaLabel="Sort products"
                       />
                     </div>
+                  </div>
+
+                  {/* Mobile Filter & Sort Strip */}
+                  <div className="mobile-filter-strip">
+                    <button
+                      type="button"
+                      className="mobile-filter-chip active"
+                      onClick={() => setIsFilterSheetOpen(true)}
+                    >
+                      <SlidersHorizontal size={13} />
+                      <span>Filters</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`mobile-filter-chip ${sort === 'price-asc' ? 'active' : ''}`}
+                      onClick={() => setSort(sort === 'price-asc' ? 'featured' : 'price-asc')}
+                    >
+                      Price: Low–High
+                    </button>
+                    <button
+                      type="button"
+                      className={`mobile-filter-chip ${maxPrice === 'Under ₹2,000' ? 'active' : ''}`}
+                      onClick={() =>
+                        setMaxPrice(maxPrice === 'Under ₹2,000' ? 'All Prices' : 'Under ₹2,000')
+                      }
+                    >
+                      Under ₹2,000
+                    </button>
+                    <button
+                      type="button"
+                      className={`mobile-filter-chip ${sort === 'rating' ? 'active' : ''}`}
+                      onClick={() => setSort(sort === 'rating' ? 'featured' : 'rating')}
+                    >
+                      Top Rated
+                    </button>
                   </div>
 
                   {filteredProducts.length === 0 ? (
@@ -1404,6 +1496,103 @@ export function App() {
         onClose={() => setIsCmdOpen(false)}
         onSelectProduct={openQuickView}
       />
+
+      {isFilterSheetOpen && (
+        <div
+          className="mobile-filter-backdrop"
+          onClick={() => setIsFilterSheetOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile product filters"
+        >
+          <div className="mobile-filter-sheet" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <strong style={{ fontSize: 16 }}>Filter &amp; Sort</strong>
+              <button
+                type="button"
+                className="btn-glass"
+                style={{ height: 32, padding: '0 10px' }}
+                onClick={() => setIsFilterSheetOpen(false)}
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <div className="field-label">
+              Category
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {CATEGORIES.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className={`mini-tab ${category === c ? 'active' : ''}`}
+                    onClick={() => setCategory(c)}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="field-label">
+              Device
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {DEVICE_FILTERS.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    className={`mini-tab ${device === d ? 'active' : ''}`}
+                    onClick={() => setDevice(d)}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="field-label">
+              Price Cap
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {['All Prices', 'Under ₹1,000', 'Under ₹2,000', 'Under ₹3,000'].map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    className={`mini-tab ${maxPrice === p ? 'active' : ''}`}
+                    onClick={() => setMaxPrice(p)}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button
+                type="button"
+                className="btn-glass"
+                style={{ flex: 1 }}
+                onClick={() => {
+                  setCategory('All');
+                  setDevice('All Devices');
+                  setBrandFilter('All Brands');
+                  setMaxPrice('All Prices');
+                  setSort('featured');
+                }}
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                className="ref-cta-btn"
+                style={{ flex: 2, justifyContent: 'center' }}
+                onClick={() => setIsFilterSheetOpen(false)}
+              >
+                Show {filteredProducts.length} Items
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <AnimatePresence>
         {toast && (
