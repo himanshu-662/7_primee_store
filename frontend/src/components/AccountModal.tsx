@@ -72,7 +72,7 @@ export const AccountModal: React.FC<Props> = ({
           >
             <div className="legal-modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <User size={20} color="#f87171" />
+                <User size={20} color="#dc2626" />
                 <div>
                   <h2 style={{ margin: 0, fontSize: 20 }}>
                     {user ? user.name : 'Sign In to 7 primee'}
@@ -194,7 +194,7 @@ export const AccountModal: React.FC<Props> = ({
                     <div style={{ display: 'grid', gap: 10 }}>
                       {user.addresses.map((addr, idx) => (
                         <div key={idx} className="order-card" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                          <MapPin size={16} color="#f87171" />
+                          <MapPin size={16} color="#dc2626" />
                           <span style={{ fontSize: 13 }}>{addr}</span>
                         </div>
                       ))}

@@ -25,7 +25,7 @@ const LAUNCH_SLIDES: {
     sub: 'Snap. Charge. Go.',
     category: 'Cases',
     product: PRODUCTS[0],
-    hex: '#b91c1c',
+    hex: '#dc2626',
   },
   {
     tag: 'Series 07',
@@ -43,7 +43,7 @@ const LAUNCH_SLIDES: {
     sub: '15W snap-on wireless.',
     category: 'Power Banks',
     product: PRODUCTS[2],
-    hex: '#991b1b',
+    hex: '#dc2626',
   },
 ];
 

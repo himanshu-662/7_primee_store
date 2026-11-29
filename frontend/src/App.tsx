@@ -494,7 +494,7 @@ export function App() {
               onClick={() => navigate('/account')}
               title="Manage delivery addresses"
             >
-              <MapPin size={15} color="#f87171" />
+              <MapPin size={15} color="#dc2626" />
               <div className="deliver-text">
                 <span>Deliver to</span>
                 <strong>{user ? user.name.split(' ')[0] : 'India 560038'}</strong>
@@ -608,7 +608,7 @@ export function App() {
                         <div className="search-sugg-thumb">
                           <ProductIllustration
                             type={p.visualType}
-                            accentHex={p.swatches[0]?.hex ?? '#ef4444'}
+                            accentHex={p.swatches[0]?.hex ?? '#dc2626'}
                             size="sm"
                           />
                         </div>
@@ -728,7 +728,7 @@ export function App() {
           onClick={() => navigate('/account')}
         >
           <div className="mobile-deliver-left">
-            <MapPin size={14} color="#f87171" />
+            <MapPin size={14} color="#dc2626" />
             <span>
               Deliver to{' '}
               <strong>
@@ -738,7 +738,7 @@ export function App() {
               </strong>
             </span>
           </div>
-          <ChevronRight size={14} color="#f87171" />
+          <ChevronRight size={14} color="#dc2626" />
         </button>
 
         {/* Row 2: Secondary Category & Store Links Bar */}
@@ -1226,7 +1226,7 @@ export function App() {
                   <div className="ref-deals-header">
                     <div>
                       <div className="ref-deals-title-row">
-                        <Flame size={22} fill="#FF5A2C" color="#FF5A2C" />
+                        <Flame size={22} fill="#dc2626" color="#dc2626" />
                         <h2>Best Deals</h2>
                       </div>
                       <p>Grab the top-rated gear before stock runs out.</p>
@@ -1487,7 +1487,7 @@ export function App() {
                   className="btn-glass"
                   style={{ height: 34, fontSize: 12, textDecoration: 'none' }}
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                     <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
@@ -1633,7 +1633,7 @@ export function App() {
             exit={{ opacity: 0, y: 24 }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <GitCompareArrows size={16} color="#f87171" />
+              <GitCompareArrows size={16} color="#dc2626" />
               <span style={{ fontSize: 13, fontWeight: 600 }}>
                 {compareProducts.length} selected to compare
               </span>

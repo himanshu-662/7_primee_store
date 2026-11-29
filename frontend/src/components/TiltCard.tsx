@@ -49,7 +49,7 @@ export const TiltCard: React.FC<Props> = ({
           aria-hidden="true"
           style={{
             opacity: tilt.active ? 1 : 0,
-            background: `radial-gradient(280px circle at ${tilt.gx}% ${tilt.gy}%, rgba(239, 68, 68, 0.16), transparent 65%)`,
+            background: `radial-gradient(280px circle at ${tilt.gx}% ${tilt.gy}%, rgba(220, 38, 38, 0.16), transparent 65%)`,
           }}
         />
       )}

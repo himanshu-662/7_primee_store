@@ -111,7 +111,7 @@ export const SearchPage: React.FC<Props> = ({
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Search size={18} color="#f87171" />
+              <Search size={18} color="#dc2626" />
               <h1 style={{ margin: 0, fontSize: 22 }}>
                 {query.trim() ? `Results for "${query.trim()}"` : 'Search Accessories'}
               </h1>

@@ -36,7 +36,7 @@ export const AboutPage: React.FC<Props> = ({ onBack, onShopNow }) => {
 
           <div className="admin-kpi-grid" style={{ marginBottom: 0 }}>
             <div className="admin-kpi-card">
-              <Layers size={18} color="#f87171" />
+              <Layers size={18} color="#dc2626" />
               <span>600D Aramid</span>
               <strong>0.9 mm Shells</strong>
             </div>
@@ -51,7 +51,7 @@ export const AboutPage: React.FC<Props> = ({ onBack, onShopNow }) => {
               <strong>2-Year Warranty</strong>
             </div>
             <div className="admin-kpi-card">
-              <Truck size={18} color="#60A5FA" />
+              <Truck size={18} color="#dc2626" />
               <span>Dispatch</span>
               <strong>Same-Day before 4 PM</strong>
             </div>

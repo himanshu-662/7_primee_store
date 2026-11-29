@@ -70,7 +70,7 @@ const CATEGORY_TILES: {
   visual: Product['visualType'];
   hex: string;
 }[] = [
-  { label: 'Cases & Covers', category: 'Cases', visual: 'case-aramid', hex: '#b91c1c' },
+  { label: 'Cases & Covers', category: 'Cases', visual: 'case-aramid', hex: '#dc2626' },
   { label: 'Chargers & GaN', category: 'Chargers', visual: 'charger-65w', hex: '#E5E7EB' },
   { label: 'Audio & DAC', category: 'Audio', visual: 'audio-dac', hex: '#3F3F46' },
   { label: 'Cables & PD', category: 'Cables', visual: 'cable-240w', hex: '#27272A' },

@@ -120,7 +120,7 @@ export const CartDrawer: React.FC<Props> = ({
           >
             <div className="drawer-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>
-                <ShoppingBag size={18} color="#FF5A2C" />
+                <ShoppingBag size={18} color="#dc2626" />
                 <span>Your Bag ({items.reduce((s, i) => s + i.qty, 0)})</span>
               </div>
               <button

@@ -173,7 +173,7 @@ export const AdminDashboard: React.FC<Props> = ({
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Shield size={15} color="#f87171" />
+          <Shield size={15} color="#dc2626" />
           <span className="status-pill ok">SUPER ADMIN · {user.name}</span>
         </div>
       </div>
@@ -212,7 +212,7 @@ export const AdminDashboard: React.FC<Props> = ({
               <strong>{formatINR(totalRevenue)}</strong>
             </div>
             <div className="admin-kpi-card">
-              <PackageCheck size={18} color="#f87171" />
+              <PackageCheck size={18} color="#dc2626" />
               <span>Total Orders</span>
               <strong>{orders.length}</strong>
             </div>
@@ -222,7 +222,7 @@ export const AdminDashboard: React.FC<Props> = ({
               <strong>{formatINR(avgOrder)}</strong>
             </div>
             <div className="admin-kpi-card">
-              <Box size={18} color="#60A5FA" />
+              <Box size={18} color="#dc2626" />
               <span>Catalog SKUs</span>
               <strong>{products.length}</strong>
             </div>

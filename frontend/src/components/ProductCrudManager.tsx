@@ -266,7 +266,7 @@ export const ProductCrudManager: React.FC<Props> = ({
         <div className="order-card" style={{ gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <ImagePlus size={16} color="#f87171" />
+              <ImagePlus size={16} color="#dc2626" />
               <strong style={{ fontSize: 13 }}>Product Images (Saved in DB with Product ID)</strong>
             </div>
             <label className="btn-glass" style={{ height: 34, fontSize: 12, cursor: 'pointer' }}>

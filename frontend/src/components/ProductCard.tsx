@@ -83,7 +83,7 @@ export const ProductCard: React.FC<Props> = ({
             onToggleWishlist(product.id);
           }}
         >
-          <Heart size={15} fill={isWishlisted ? '#EF4444' : 'none'} color={isWishlisted ? '#EF4444' : 'currentColor'} />
+          <Heart size={15} fill={isWishlisted ? '#dc2626' : 'none'} color={isWishlisted ? '#dc2626' : 'currentColor'} />
         </button>
 
         {onToggleCompare && (

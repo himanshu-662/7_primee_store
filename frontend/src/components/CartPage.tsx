@@ -131,7 +131,7 @@ export const CartPage: React.FC<Props> = ({
       </button>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
-        <ShoppingBag size={22} color="#f87171" />
+        <ShoppingBag size={22} color="#dc2626" />
         <h1 style={{ margin: 0, fontSize: 26 }}>
           Your Bag ({items.reduce((s, i) => s + i.qty, 0)})
         </h1>
@@ -332,7 +332,7 @@ export const CartPage: React.FC<Props> = ({
               />
               <button type="submit" className="btn-glass">Apply</button>
             </form>
-            {promoError && <div style={{ fontSize: 12, color: '#EF4444' }}>{promoError}</div>}
+            {promoError && <div style={{ fontSize: 12, color: '#dc2626' }}>{promoError}</div>}
             {appliedCode && (
               <div style={{ fontSize: 12, color: '#22C55E' }}>
                 {appliedCode} applied: {appliedCode === 'FESTIVE15' ? '15%' : '10%'} off

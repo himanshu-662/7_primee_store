@@ -188,7 +188,7 @@ export const AccountPage: React.FC<Props> = ({
       <div className="page-shell-card">
         <div className="page-shell-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <User size={22} color="#f87171" />
+            <User size={22} color="#dc2626" />
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <h1 style={{ margin: 0, fontSize: 24 }}>
@@ -307,7 +307,7 @@ export const AccountPage: React.FC<Props> = ({
                 />
               </label>
               {authError && (
-                <div style={{ fontSize: 13, color: '#EF4444', fontWeight: 600 }}>{authError}</div>
+                <div style={{ fontSize: 13, color: '#dc2626', fontWeight: 600 }}>{authError}</div>
               )}
               <button type="submit" className="ref-cta-btn" disabled={authLoading}>
                 {authLoading
@@ -334,8 +334,8 @@ export const AccountPage: React.FC<Props> = ({
                     onClick={() => handleQuickLogin(demo.email, demo.password)}
                   >
                     <div className="role-demo-head">
-                      {demo.role === 'SUPER_ADMIN' && <ShieldCheck size={15} color="#f87171" />}
-                      {demo.role === 'STORE_MANAGER' && <Store size={15} color="#60A5FA" />}
+                      {demo.role === 'SUPER_ADMIN' && <ShieldCheck size={15} color="#dc2626" />}
+                      {demo.role === 'STORE_MANAGER' && <Store size={15} color="#dc2626" />}
                       {demo.role === 'DELIVERY_PARTNER' && <Truck size={15} color="#4ADE80" />}
                       {demo.role === 'CUSTOMER' && <User size={15} color="#FACC15" />}
                       <span>{demo.label}</span>
@@ -402,7 +402,7 @@ export const AccountPage: React.FC<Props> = ({
             </div>
 
             {actionMsg && (
-              <div style={{ padding: '10px 24px 0', fontSize: 13, color: '#f87171' }}>
+              <div style={{ padding: '10px 24px 0', fontSize: 13, color: '#dc2626' }}>
                 {actionMsg}
               </div>
             )}
@@ -493,7 +493,7 @@ export const AccountPage: React.FC<Props> = ({
                 <div style={{ display: 'grid', gap: 10 }}>
                   {user.addresses.map((addr, idx) => (
                     <div key={idx} className="order-card" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                      <MapPin size={16} color="#f87171" />
+                      <MapPin size={16} color="#dc2626" />
                       <span style={{ fontSize: 13 }}>{addr}</span>
                     </div>
                   ))}

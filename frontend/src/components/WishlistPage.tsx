@@ -35,7 +35,7 @@ export const WishlistPage: React.FC<Props> = ({
       </button>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
-        <Heart size={22} color="#EF4444" fill="#EF4444" />
+        <Heart size={22} color="#dc2626" fill="#dc2626" />
         <h1 style={{ margin: 0, fontSize: 26 }}>Saved Items ({savedProducts.length})</h1>
       </div>
 

@@ -48,7 +48,7 @@ export const WishlistDrawer: React.FC<Props> = ({
           >
             <div className="drawer-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>
-                <Heart size={18} color="#EF4444" fill="#EF4444" />
+                <Heart size={18} color="#dc2626" fill="#dc2626" />
                 <span>Saved Items ({savedProducts.length})</span>
               </div>
               <button
