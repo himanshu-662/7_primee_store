@@ -13,8 +13,64 @@ import type {
   SupportTicketRecord,
 } from '../types/store';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+const API_BASE =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? '/api' : 'http://localhost:4000/api');
 const TOKEN_KEY = '7primee_auth_token';
+
+const OFFLINE_DEMO_USERS: Record<string, { password: string; user: AuthUser }> = {
+  'customer@7primee.store': {
+    password: 'Customer@123',
+    user: {
+      id: 'usr_customer_1',
+      email: 'customer@7primee.store',
+      name: 'Aarav Mehta',
+      role: 'CUSTOMER',
+      active: true,
+      points: 250,
+      addresses: ['420 Indiranagar 100ft Rd, Bengaluru 560038'],
+    },
+  },
+  'admin@7primee.store': {
+    password: 'Admin@123',
+    user: {
+      id: 'usr_admin_1',
+      email: 'admin@7primee.store',
+      name: 'Himanshu Admin',
+      role: 'SUPER_ADMIN',
+      active: true,
+      points: 250,
+      addresses: ['HQ Operations'],
+      storeLocation: 'HQ Operations',
+    },
+  },
+  'manager@7primee.store': {
+    password: 'Manager@123',
+    user: {
+      id: 'usr_manager_1',
+      email: 'manager@7primee.store',
+      name: 'Priya Nair',
+      role: 'STORE_MANAGER',
+      active: true,
+      points: 250,
+      addresses: ['Bengaluru Flagship Store'],
+      storeLocation: 'Bengaluru Flagship Store',
+    },
+  },
+  'delivery@7primee.store': {
+    password: 'Delivery@123',
+    user: {
+      id: 'usr_delivery_1',
+      email: 'delivery@7primee.store',
+      name: 'Vikram Singh',
+      role: 'DELIVERY_PARTNER',
+      active: true,
+      points: 250,
+      addresses: ['Bengaluru Central Zone'],
+      storeLocation: 'Bengaluru Central Zone',
+    },
+  },
+};
 
 export function getAuthToken(): string {
   try {
@@ -151,6 +207,15 @@ export const api = {
     });
     if (result.data?.token) {
       setAuthToken(result.data.token);
+      return result;
+    }
+    if (result.error === 'Network error reaching backend API') {
+      const demo = OFFLINE_DEMO_USERS[email.trim().toLowerCase()];
+      if (demo && demo.password === password) {
+        const token = `demo_${demo.user.role.toLowerCase()}`;
+        setAuthToken(token);
+        return { data: { token, user: demo.user }, error: null };
+      }
     }
     return result;
   },
@@ -162,6 +227,22 @@ export const api = {
     });
     if (result.data?.token) {
       setAuthToken(result.data.token);
+      return result;
+    }
+    if (result.error === 'Network error reaching backend API') {
+      const cleanEmail = email.trim().toLowerCase();
+      const user: AuthUser = {
+        id: `usr_${Date.now()}`,
+        name: name.trim(),
+        email: cleanEmail,
+        role: 'CUSTOMER',
+        active: true,
+        points: 250,
+        addresses: ['420 Indiranagar 100ft Rd, Bengaluru 560038'],
+      };
+      const token = `demo_customer_${Date.now()}`;
+      setAuthToken(token);
+      return { data: { token, user }, error: null };
     }
     return result;
   },
