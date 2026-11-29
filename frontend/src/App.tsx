@@ -7,6 +7,8 @@ import {
   Flame,
   GitCompareArrows,
   Heart,
+  Home,
+  LayoutDashboard,
   MapPin,
   Moon,
   Search,
@@ -1415,6 +1417,65 @@ export function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="mobile-bottom-nav" aria-label="Mobile quick navigation">
+        <button
+          type="button"
+          className={`mobile-bottom-item ${location.pathname === '/' ? 'active' : ''}`}
+          onClick={() => navigate('/')}
+        >
+          <Home size={18} />
+          <span>Home</span>
+        </button>
+        <button
+          type="button"
+          className="mobile-bottom-item"
+          onClick={() => setIsCmdOpen(true)}
+        >
+          <Search size={18} />
+          <span>Search</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-bottom-item ${location.pathname === '/cart' ? 'active' : ''}`}
+          onClick={() => navigate('/cart')}
+        >
+          <ShoppingCart size={18} />
+          {totalCartQty > 0 && <span className="mobile-bottom-badge">{totalCartQty}</span>}
+          <span>Bag</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-bottom-item ${location.pathname === '/account' ? 'active' : ''}`}
+          onClick={() => navigate('/account')}
+        >
+          <User size={18} />
+          <span>{user ? user.name.split(' ')[0] : 'Sign In'}</span>
+        </button>
+        {user && user.role !== 'CUSTOMER' && (
+          <button
+            type="button"
+            className={`mobile-bottom-item ${
+              ['/admin', '/manager', '/delivery'].includes(location.pathname) ? 'active' : ''
+            }`}
+            onClick={() => {
+              if (user.role === 'SUPER_ADMIN') navigate('/admin');
+              else if (user.role === 'STORE_MANAGER') navigate('/manager');
+              else if (user.role === 'DELIVERY_PARTNER') navigate('/delivery');
+            }}
+          >
+            <LayoutDashboard size={18} />
+            <span>
+              {user.role === 'SUPER_ADMIN'
+                ? 'Admin'
+                : user.role === 'STORE_MANAGER'
+                ? 'POS'
+                : 'Deliveries'}
+            </span>
+          </button>
+        )}
+      </nav>
     </div>
   );
 }

@@ -399,7 +399,7 @@ export const StoreManagerDashboard: React.FC<Props> = ({
                               <>
                                 <select
                                   className="dark-input"
-                                  style={{ maxWidth: 220, height: 34 }}
+                                  style={{ flex: '1 1 180px', minWidth: 0, height: 38 }}
                                   value={assignPartnerByOrder[order.id] ?? partners[0]?.email ?? ''}
                                   onChange={(e) =>
                                     setAssignPartnerByOrder((prev) => ({
@@ -416,7 +416,7 @@ export const StoreManagerDashboard: React.FC<Props> = ({
                                 </select>
                                 <input
                                   className="dark-input"
-                                  style={{ maxWidth: 240, height: 34 }}
+                                  style={{ flex: '1 1 180px', minWidth: 0, height: 38 }}
                                   placeholder="Delivery address override (optional)"
                                   value={assignAddrByOrder[order.id] ?? ''}
                                   onChange={(e) =>

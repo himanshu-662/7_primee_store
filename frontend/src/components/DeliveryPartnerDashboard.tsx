@@ -192,9 +192,9 @@ export const DeliveryPartnerDashboard: React.FC<Props> = ({ user, onBack }) => {
                     />
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <div className="delivery-actions-row">
                     {d.paymentMethod === 'COD' && (
-                      <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
                         <input
                           type="checkbox"
                           checked={codById[d.id] ?? d.codCollected}
@@ -206,7 +206,7 @@ export const DeliveryPartnerDashboard: React.FC<Props> = ({ user, onBack }) => {
                       </label>
                     )}
 
-                    <div style={{ display: 'flex', gap: 8, marginLeft: 'auto', flexWrap: 'wrap' }}>
+                    <div className="delivery-action-buttons">
                       <button
                         type="button"
                         className="btn-glass"
