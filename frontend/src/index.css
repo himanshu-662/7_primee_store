@@ -124,10 +124,9 @@ a {
 .brand-wordmark {
   display: inline-flex;
   align-items: baseline;
-  gap: 2px;
   font-size: 18px;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   white-space: nowrap;
 }
 
@@ -140,7 +139,7 @@ a {
   font-weight: 700;
   color: #dc2626;
   letter-spacing: 0;
-  margin-left: 1px;
+  margin-left: 2px;
 }
 
 .ref-nav {
@@ -1361,6 +1360,10 @@ a {
 }
 
 .btn-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   height: 38px;
   padding: 0 14px;
   border-radius: 8px;
@@ -1369,7 +1372,13 @@ a {
   color: var(--ink);
   font-size: 13px;
   font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.btn-glass svg {
+  flex-shrink: 0;
 }
 
 .field-label {

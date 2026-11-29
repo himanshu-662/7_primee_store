@@ -483,7 +483,7 @@ export function App() {
             >
               <span className="brand-mark">7P</span>
               <span className="brand-wordmark">
-                7 <strong>primee</strong>
+                7&nbsp;<strong>primee</strong>
                 <span className="brand-tld">.store</span>
               </span>
             </button>
@@ -1472,7 +1472,7 @@ export function App() {
               <div className="brand" style={{ marginBottom: 10 }}>
                 <span className="brand-mark">7P</span>
                 <span className="brand-wordmark">
-                  7 <strong>primee</strong>
+                  7&nbsp;<strong>primee</strong>
                   <span className="brand-tld">.store</span>
                 </span>
               </div>
