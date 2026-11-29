@@ -146,7 +146,7 @@ export const StoreManagerDashboard: React.FC<Props> = ({
       <div className="page-shell-card">
         <div className="page-shell-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <Store size={22} color="#A78BFA" />
+            <Store size={22} color="#f87171" />
             <div>
               <h1 style={{ margin: 0, fontSize: 24 }}>Store Manager & POS Console</h1>
               <span style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
@@ -212,7 +212,7 @@ export const StoreManagerDashboard: React.FC<Props> = ({
             <div style={{ display: 'grid', gap: 16 }}>
               <div className="order-card" style={{ gap: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Receipt size={16} color="#A78BFA" />
+                  <Receipt size={16} color="#f87171" />
                   <strong>In-Store Point of Sale (POS) Terminal</strong>
                 </div>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -358,7 +358,7 @@ export const StoreManagerDashboard: React.FC<Props> = ({
           {tab === 'orders' && (
             <div style={{ display: 'grid', gap: 12 }}>
               {orderMsg && (
-                <div style={{ fontSize: 13, color: '#A78BFA', fontWeight: 600 }}>{orderMsg}</div>
+                <div style={{ fontSize: 13, color: '#f87171', fontWeight: 600 }}>{orderMsg}</div>
               )}
               {orders.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: 28, color: 'var(--ink-muted)' }}>
@@ -399,7 +399,7 @@ export const StoreManagerDashboard: React.FC<Props> = ({
                         order.orderChannel !== 'pos' &&
                         order.status !== 'Cancelled' && (
                           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
-                            <Truck size={14} color="#A78BFA" />
+                            <Truck size={14} color="#f87171" />
                             {existingDelivery ? (
                               <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
                                 Assigned to <strong>{existingDelivery.partnerName}</strong> —{' '}

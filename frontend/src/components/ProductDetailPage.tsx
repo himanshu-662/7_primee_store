@@ -380,7 +380,7 @@ export const ProductDetailPage: React.FC<Props> = ({
           <div className="pdp-color-panel">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: 12, fontWeight: 700 }}>
-                Colour: <span style={{ color: '#A78BFA' }}>{swatch.name}</span>
+                Colour: <span style={{ color: '#f87171' }}>{swatch.name}</span>
               </span>
               <span style={{ fontSize: 11, color: 'var(--ink-muted)' }}>
                 {product.swatches.length} finishes
@@ -486,7 +486,7 @@ export const ProductDetailPage: React.FC<Props> = ({
 
           <form className="pdp-pincode-box" onSubmit={handleCheckPincode}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700 }}>
-              <MapPin size={14} color="#A78BFA" />
+              <MapPin size={14} color="#f87171" />
               <span>Check Delivery Availability</span>
             </div>
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
@@ -559,7 +559,7 @@ export const ProductDetailPage: React.FC<Props> = ({
 
           <div className="pdp-highlights-box">
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700 }}>
-              <Box size={14} color="#A78BFA" />
+              <Box size={14} color="#f87171" />
               <span>What&apos;s in the Box</span>
             </div>
             <ul className="pdp-highlights-list">

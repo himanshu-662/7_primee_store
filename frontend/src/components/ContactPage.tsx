@@ -54,7 +54,7 @@ export const ContactPage: React.FC<Props> = ({ onBack }) => {
 
           <div style={{ display: 'grid', gap: 12 }}>
             <div className="order-card" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Mail size={18} color="#A78BFA" />
+              <Mail size={18} color="#f87171" />
               <div>
                 <strong style={{ fontSize: 14 }}>Email Support</strong>
                 <span style={{ display: 'block', fontSize: 12, color: 'var(--ink-muted)' }}>

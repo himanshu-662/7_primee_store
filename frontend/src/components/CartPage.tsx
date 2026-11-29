@@ -131,7 +131,7 @@ export const CartPage: React.FC<Props> = ({
       </button>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
-        <ShoppingBag size={22} color="#A78BFA" />
+        <ShoppingBag size={22} color="#f87171" />
         <h1 style={{ margin: 0, fontSize: 26 }}>
           Your Bag ({items.reduce((s, i) => s + i.qty, 0)})
         </h1>

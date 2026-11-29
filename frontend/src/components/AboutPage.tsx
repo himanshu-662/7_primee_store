@@ -36,7 +36,7 @@ export const AboutPage: React.FC<Props> = ({ onBack, onShopNow }) => {
 
           <div className="admin-kpi-grid" style={{ marginBottom: 0 }}>
             <div className="admin-kpi-card">
-              <Layers size={18} color="#A78BFA" />
+              <Layers size={18} color="#f87171" />
               <span>600D Aramid</span>
               <strong>0.9 mm Shells</strong>
             </div>

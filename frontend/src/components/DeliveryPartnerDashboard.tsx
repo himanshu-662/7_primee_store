@@ -70,7 +70,7 @@ export const DeliveryPartnerDashboard: React.FC<Props> = ({ user, onBack }) => {
       <div className="page-shell-card">
         <div className="page-shell-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <Truck size={22} color="#A78BFA" />
+            <Truck size={22} color="#f87171" />
             <div>
               <h1 style={{ margin: 0, fontSize: 24 }}>Delivery Partner Portal</h1>
               <span style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
@@ -152,7 +152,7 @@ export const DeliveryPartnerDashboard: React.FC<Props> = ({ user, onBack }) => {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
-                      <MapPin size={14} color="#A78BFA" />
+                      <MapPin size={14} color="#f87171" />
                       <span>{d.deliveryAddress}</span>
                     </div>
                     <a

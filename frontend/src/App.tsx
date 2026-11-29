@@ -493,7 +493,7 @@ export function App() {
               onClick={() => navigate('/account')}
               title="Manage delivery addresses"
             >
-              <MapPin size={15} color="#A78BFA" />
+              <MapPin size={15} color="#f87171" />
               <div className="deliver-text">
                 <span>Deliver to</span>
                 <strong>{user ? user.name.split(' ')[0] : 'India 560038'}</strong>
@@ -607,7 +607,7 @@ export function App() {
                         <div className="search-sugg-thumb">
                           <ProductIllustration
                             type={p.visualType}
-                            accentHex={p.swatches[0]?.hex ?? '#8B5CF6'}
+                            accentHex={p.swatches[0]?.hex ?? '#ef4444'}
                             size="sm"
                           />
                         </div>
@@ -727,7 +727,7 @@ export function App() {
           onClick={() => navigate('/account')}
         >
           <div className="mobile-deliver-left">
-            <MapPin size={14} color="#A78BFA" />
+            <MapPin size={14} color="#f87171" />
             <span>
               Deliver to{' '}
               <strong>
@@ -737,7 +737,7 @@ export function App() {
               </strong>
             </span>
           </div>
-          <ChevronRight size={14} color="#A78BFA" />
+          <ChevronRight size={14} color="#f87171" />
         </button>
 
         {/* Row 2: Secondary Category & Store Links Bar */}
@@ -1603,7 +1603,7 @@ export function App() {
             exit={{ opacity: 0, y: 24 }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <GitCompareArrows size={16} color="#A78BFA" />
+              <GitCompareArrows size={16} color="#f87171" />
               <span style={{ fontSize: 13, fontWeight: 600 }}>
                 {compareProducts.length} selected to compare
               </span>

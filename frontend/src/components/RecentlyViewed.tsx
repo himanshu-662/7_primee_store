@@ -16,7 +16,7 @@ export const RecentlyViewed: React.FC<Props> = ({ items, onQuickView }) => {
   return (
     <section className="container recent-section" aria-label="Recently viewed products">
       <div className="recent-header">
-        <Clock size={16} color="#A78BFA" />
+        <Clock size={16} color="#f87171" />
         <h3>Recently Viewed</h3>
       </div>
 

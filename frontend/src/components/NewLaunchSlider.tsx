@@ -25,7 +25,7 @@ const LAUNCH_SLIDES: {
     sub: 'Snap. Charge. Go.',
     category: 'Cases',
     product: PRODUCTS[0],
-    hex: '#6D28D9',
+    hex: '#b91c1c',
   },
   {
     tag: 'Series 07',
@@ -43,7 +43,7 @@ const LAUNCH_SLIDES: {
     sub: '15W snap-on wireless.',
     category: 'Power Banks',
     product: PRODUCTS[2],
-    hex: '#5B21B6',
+    hex: '#991b1b',
   },
 ];
 
@@ -73,7 +73,7 @@ export const NewLaunchSlider: React.FC<Props> = ({
       <div className="ref-promo-top">
         <div className="ref-promo-pill-row">
           <span className="ref-promo-pill">
-            <Sparkles size={11} color="#7C3AED" />
+            <Sparkles size={11} color="#dc2626" />
             {slide.tag}
           </span>
 

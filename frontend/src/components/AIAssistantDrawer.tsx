@@ -125,7 +125,7 @@ export const AIAssistantDrawer: React.FC<Props> = ({ onQuickView, onAddToCart })
             >
               <div className="drawer-header">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>
-                  <Bot size={18} color="#A78BFA" />
+                  <Bot size={18} color="#f87171" />
                   <span>7 primee Assistant</span>
                 </div>
                 <button

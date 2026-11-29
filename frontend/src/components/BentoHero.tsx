@@ -70,14 +70,14 @@ const CATEGORY_TILES: {
   visual: Product['visualType'];
   hex: string;
 }[] = [
-  { label: 'Cases & Covers', category: 'Cases', visual: 'case-aramid', hex: '#6D28D9' },
+  { label: 'Cases & Covers', category: 'Cases', visual: 'case-aramid', hex: '#b91c1c' },
   { label: 'Chargers & GaN', category: 'Chargers', visual: 'charger-65w', hex: '#E5E7EB' },
   { label: 'Audio & DAC', category: 'Audio', visual: 'audio-dac', hex: '#3F3F46' },
   { label: 'Cables & PD', category: 'Cables', visual: 'cable-240w', hex: '#27272A' },
   { label: 'Screen Armor', category: 'Screen Protectors', visual: 'screen-armor', hex: '#A5B4FC' },
   { label: 'Mounts & Docks', category: 'Mounts & Stands', visual: 'mount-desk', hex: '#52525B' },
   { label: 'Power Banks', category: 'Power Banks', visual: 'powerbank-qi2', hex: '#3B3D44' },
-  { label: 'All Gear', category: 'All', visual: 'powerbank-20k', hex: '#7C3AED' },
+  { label: 'All Gear', category: 'All', visual: 'powerbank-20k', hex: '#dc2626' },
 ];
 
 export const BentoHero: React.FC<Props> = ({
