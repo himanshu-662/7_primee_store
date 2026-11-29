@@ -352,7 +352,8 @@ export function App() {
 
   const ProductRouteWrapper = () => {
     const { id } = useParams();
-    const found = catalogProducts.find((p) => p.id === id);
+    const found =
+      catalogProducts.find((p) => p.id === id) ?? PRODUCTS.find((p) => p.id === id);
     if (!found) {
       return (
         <div className="container pdp-page">
@@ -750,13 +751,6 @@ export function App() {
 
       <main id="top">
         <Routes>
-          {PRODUCTS.map((p) => (
-            <Route
-              key={p.id}
-              path={`/products/${p.id}`}
-              element={<ProductRouteWrapper />}
-            />
-          ))}
           <Route
             path="/products/:id"
             element={<ProductRouteWrapper />}
