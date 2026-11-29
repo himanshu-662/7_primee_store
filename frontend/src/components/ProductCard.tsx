@@ -43,19 +43,23 @@ export const ProductCard: React.FC<Props> = ({
         exit={{ opacity: 0, scale: 0.97 }}
         transition={{ duration: 0.28, delay: Math.min(index * 0.03, 0.18) }}
       >
-      <div
-        className="ref-card-media"
-        onClick={() => onQuickView(product, selectedSwatch)}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onQuickView(product, selectedSwatch);
-          }
-        }}
-        aria-label={`Inspect ${product.name}`}
-      >
+      <div className="ref-card-media">
+        <div
+          className="ref-card-media-trigger"
+          onClick={() => onQuickView(product, selectedSwatch)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onQuickView(product, selectedSwatch);
+            }
+          }}
+          aria-label={`Inspect ${product.name}`}
+        >
+          <ProductIllustration type={product.visualType} accentHex={selectedSwatch.hex} />
+        </div>
+
         {discountPct ? (
           <span className="ref-discount-badge">{discountPct}% OFF</span>
         ) : (
@@ -67,12 +71,7 @@ export const ProductCard: React.FC<Props> = ({
           className={`ref-wishlist-btn ${isWishlisted ? 'saved' : ''}`}
           aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
           aria-pressed={isWishlisted}
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            onToggleWishlist(product.id);
-          }}
+          onClick={() => onToggleWishlist(product.id)}
         >
           <Heart size={15} fill={isWishlisted ? '#EF4444' : 'none'} color={isWishlisted ? '#EF4444' : 'currentColor'} />
         </button>
@@ -83,16 +82,11 @@ export const ProductCard: React.FC<Props> = ({
             className={`ref-compare-btn ${isCompared ? 'active' : ''}`}
             aria-label={isCompared ? 'Remove from comparison' : 'Add to comparison'}
             title="Compare specs"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleCompare(product.id);
-            }}
+            onClick={() => onToggleCompare(product.id)}
           >
             <GitCompareArrows size={13} />
           </button>
         )}
-
-        <ProductIllustration type={product.visualType} accentHex={selectedSwatch.hex} />
       </div>
 
       <div className="ref-card-body">

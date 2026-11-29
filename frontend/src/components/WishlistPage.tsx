@@ -51,27 +51,26 @@ export const WishlistPage: React.FC<Props> = ({
         <div className="ref-product-grid">
           {savedProducts.map((product) => (
             <article key={product.id} className="ref-card">
-              <div
-                className="ref-card-media"
-                onClick={() => onOpenProduct(product)}
-                role="button"
-                tabIndex={0}
-              >
+              <div className="ref-card-media">
+                <div
+                  className="ref-card-media-trigger"
+                  onClick={() => onOpenProduct(product)}
+                  role="button"
+                  tabIndex={0}
+                >
+                  <ProductIllustration
+                    type={product.visualType}
+                    accentHex={product.swatches[0].hex}
+                  />
+                </div>
                 <button
                   type="button"
                   className="ref-wishlist-btn saved"
                   aria-label={`Remove ${product.name}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onRemove(product.id);
-                  }}
+                  onClick={() => onRemove(product.id)}
                 >
                   <Trash2 size={14} />
                 </button>
-                <ProductIllustration
-                  type={product.visualType}
-                  accentHex={product.swatches[0].hex}
-                />
               </div>
 
               <div className="ref-card-body">
