@@ -66,12 +66,15 @@ export const ProductCard: React.FC<Props> = ({
           type="button"
           className={`ref-wishlist-btn ${isWishlisted ? 'saved' : ''}`}
           aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+          aria-pressed={isWishlisted}
+          onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
+            e.preventDefault();
             e.stopPropagation();
             onToggleWishlist(product.id);
           }}
         >
-          <Heart size={15} fill={isWishlisted ? 'currentColor' : 'none'} />
+          <Heart size={15} fill={isWishlisted ? '#EF4444' : 'none'} color={isWishlisted ? '#EF4444' : 'currentColor'} />
         </button>
 
         {onToggleCompare && (

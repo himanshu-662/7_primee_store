@@ -853,9 +853,9 @@ a {
   position: absolute;
   top: 10px;
   right: 10px;
-  z-index: 2;
-  width: 30px;
-  height: 30px;
+  z-index: 4;
+  width: 34px;
+  height: 34px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: rgba(18, 18, 26, 0.85);
@@ -869,6 +869,7 @@ a {
 .ref-wishlist-btn.saved {
   color: #ef4444;
   border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.16);
 }
 
 .ref-card-body {

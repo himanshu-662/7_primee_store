@@ -6,6 +6,7 @@ import { ProductIllustration } from './ProductIllustration';
 
 interface Props {
   wishlistIds: string[];
+  products?: Product[];
   onBack: () => void;
   onRemove: (id: string) => void;
   onMoveToCart: (product: Product, swatch: Swatch) => void;
@@ -14,6 +15,7 @@ interface Props {
 
 export const WishlistPage: React.FC<Props> = ({
   wishlistIds,
+  products = PRODUCTS,
   onBack,
   onRemove,
   onMoveToCart,
@@ -23,7 +25,7 @@ export const WishlistPage: React.FC<Props> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const savedProducts = PRODUCTS.filter((p) => wishlistIds.includes(p.id));
+  const savedProducts = products.filter((p) => wishlistIds.includes(p.id));
 
   return (
     <div className="container pdp-page">

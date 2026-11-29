@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Heart,
   MapPin,
   Share2,
   ShieldCheck,
@@ -224,6 +225,7 @@ export const ProductDetailPage: React.FC<Props> = ({
     setRevRating(5);
   };
 
+  const isWishlisted = wishlist.includes(product.id);
   const discountPct = product.compareAtPrice
     ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
     : null;
@@ -315,6 +317,23 @@ export const ProductDetailPage: React.FC<Props> = ({
               <ChevronRight size={18} />
             </button>
 
+            <button
+              type="button"
+              className={`ref-wishlist-btn ${isWishlisted ? 'saved' : ''}`}
+              aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+              aria-pressed={isWishlisted}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleWishlist(product.id);
+              }}
+            >
+              <Heart
+                size={16}
+                fill={isWishlisted ? '#EF4444' : 'none'}
+                color={isWishlisted ? '#EF4444' : 'currentColor'}
+              />
+            </button>
+
             <span className="pdp-carousel-caption">
               <span
                 className="pdp-swatch-dot"
@@ -392,6 +411,21 @@ export const ProductDetailPage: React.FC<Props> = ({
                 <Star size={13} fill="#FACC15" color="#FACC15" />
                 {avgRating} ({product.reviewCount + productReviews.length} reviews)
               </span>
+              <button
+                type="button"
+                className="btn-glass"
+                style={{
+                  height: 28,
+                  padding: '0 10px',
+                  fontSize: 11,
+                  borderColor: isWishlisted ? '#EF4444' : undefined,
+                  color: isWishlisted ? '#EF4444' : undefined,
+                }}
+                onClick={() => onToggleWishlist(product.id)}
+              >
+                <Heart size={12} fill={isWishlisted ? '#EF4444' : 'none'} />
+                <span>{isWishlisted ? 'Saved' : 'Save'}</span>
+              </button>
               <button
                 type="button"
                 className="btn-glass"
