@@ -3659,3 +3659,134 @@ a {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* Comprehensive Mobile UI Bug Fixes (<= 768px) */
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  .ref-announcement {
+    font-size: 11px;
+    padding: 7px 36px 7px 12px;
+    line-height: 1.35;
+  }
+
+  .dual-nav-right {
+    gap: 6px;
+  }
+
+  .ref-icon-only {
+    width: 34px;
+    height: 34px;
+  }
+
+  .ref-hero-banner {
+    padding: 20px 16px !important;
+    gap: 18px !important;
+  }
+
+  .ref-hero-banner h1 {
+    font-size: 28px !important;
+    line-height: 1.12 !important;
+  }
+
+  .ref-cat-list {
+    width: 100%;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .ref-cat-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ref-trust-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .ref-trust-item {
+    justify-content: flex-start;
+    padding: 12px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ref-trust-item:nth-child(2n) {
+    border-right: none;
+  }
+
+  .recent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px;
+  }
+
+  .kit-steps-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px;
+  }
+
+  .admin-bar-row {
+    grid-template-columns: 88px 1fr 56px;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .ref-testimonials-card {
+    padding: 18px !important;
+    gap: 18px !important;
+  }
+
+  .ref-testi-stack {
+    width: 190px;
+    height: 190px;
+  }
+
+  .ref-testi-quote {
+    font-size: 16px;
+  }
+
+  .ref-footer-grid {
+    gap: 22px;
+  }
+
+  /* Prevent floating bars from overlapping mobile bottom navigation */
+  .ai-fab {
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    left: 12px;
+    height: 36px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .compare-bar {
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+    transform: none;
+    width: auto;
+    padding: 10px 12px;
+  }
+
+  .toast {
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    left: 14px;
+    right: 14px;
+    transform: none;
+    text-align: center;
+  }
+}
+
+@media (max-width: 440px) {
+  .recent-grid,
+  .ref-trust-strip {
+    grid-template-columns: 1fr !important;
+  }
+
+  .ref-trust-item {
+    border-right: none !important;
+  }
+}
