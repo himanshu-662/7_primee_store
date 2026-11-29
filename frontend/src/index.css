@@ -115,8 +115,32 @@ a {
   border-radius: 10px;
   background: linear-gradient(135deg, #8b5cf6 0%, #5b21b6 100%);
   color: #ffffff;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
+  letter-spacing: -0.04em;
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.brand-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.brand-wordmark strong {
+  font-weight: 800;
+}
+
+.brand-tld {
+  font-size: 11px;
+  font-weight: 700;
+  color: #a78bfa;
+  letter-spacing: 0;
+  margin-left: 1px;
 }
 
 .ref-nav {
@@ -747,7 +771,8 @@ a {
   border-radius: 16px;
   display: flex;
   flex-direction: column;
-  height: 348px;
+  min-height: 348px;
+  height: 100%;
   overflow: hidden;
   transition: border-color 0.18s;
 }
@@ -850,14 +875,14 @@ a {
   padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 12px;
   flex: 1;
 }
 
 .ref-card-head {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .ref-card-title {
@@ -886,6 +911,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  margin-top: auto;
 }
 
 .swatch-row {
@@ -3576,25 +3602,58 @@ a {
 
   .ref-card {
     border-radius: 14px;
+    min-height: 0;
+    height: 100%;
   }
 
   .ref-card-media {
-    height: 142px !important;
-    padding: 10px !important;
+    height: 136px !important;
+    padding: 0 !important;
   }
 
   .ref-card-body {
-    padding: 10px !important;
-    gap: 6px !important;
+    padding: 10px 10px 12px !important;
+    gap: 8px !important;
   }
 
   .ref-card-title {
+    white-space: normal !important;
     font-size: 13px !important;
     line-height: 1.3 !important;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  .ref-card-foot {
+    gap: 8px !important;
+    margin-top: auto;
+  }
+
+  .ref-price-row {
+    gap: 5px;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+
+  .brand {
+    gap: 7px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .brand-wordmark {
+    font-size: 16px;
+  }
+
+  .brand-tld {
+    font-size: 10px;
   }
 
   .ref-card-tagline,

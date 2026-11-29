@@ -442,8 +442,11 @@ export function App() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             >
-              <span className="brand-mark">7p</span>
-              <span>7 primee</span>
+              <span className="brand-mark">7P</span>
+              <span className="brand-wordmark">
+                7 <strong>primee</strong>
+                <span className="brand-tld">.store</span>
+              </span>
             </button>
 
             <button
