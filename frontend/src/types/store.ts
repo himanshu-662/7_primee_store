@@ -1,5 +1,24 @@
 import type { Product, Swatch } from '../data/products';
 
+export type RoleName =
+  | 'CUSTOMER'
+  | 'SUPER_ADMIN'
+  | 'STORE_MANAGER'
+  | 'DELIVERY_PARTNER';
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  role: RoleName;
+  active: boolean;
+  points: number;
+  addresses: string[];
+  storeLocation?: string;
+  phone?: string;
+  createdAt?: string;
+}
+
 export type OrderStatus =
   | 'Order Placed'
   | 'Payment Confirmed'
@@ -7,7 +26,9 @@ export type OrderStatus =
   | 'Packed'
   | 'Shipped'
   | 'Out for Delivery'
-  | 'Delivered';
+  | 'Delivered'
+  | 'Cancelled'
+  | 'Return Requested';
 
 export interface OrderItemSummary {
   productId: string;
@@ -23,10 +44,39 @@ export interface OrderRecord {
   createdAt: string;
   customerName: string;
   customerEmail: string;
-  paymentMethod?: 'UPI' | 'Card' | 'COD';
+  paymentMethod?: 'UPI' | 'Card' | 'COD' | 'Cash';
+  fulfillmentType?: 'delivery' | 'pickup';
+  orderChannel?: 'online' | 'pos';
+  subtotal?: number;
+  discount?: number;
+  shipping?: number;
   total: number;
   status: OrderStatus;
   items: OrderItemSummary[];
+}
+
+export interface DeliveryAssignmentRecord {
+  id: string;
+  orderId: string;
+  partnerEmail: string;
+  partnerName: string;
+  customerName: string;
+  deliveryAddress: string;
+  orderTotal: number;
+  paymentMethod: string;
+  status: 'Assigned' | 'Out for Delivery' | 'Delivered' | 'Failed';
+  codCollected: boolean;
+  proofNote: string;
+  failureReason: string;
+  updatedAt: string;
+}
+
+export interface StoreSettingsRecord {
+  storeName: string;
+  freeShippingThreshold: number;
+  shippingFee: number;
+  supportEmail: string;
+  pickupAddress: string;
 }
 
 export interface ProductReview {

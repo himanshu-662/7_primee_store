@@ -24,7 +24,7 @@ import {
   type Product,
   type Swatch,
 } from './data/products';
-import type { OrderRecord, ProductReview, RecentlyViewedEntry } from './types/store';
+import type { AuthUser, OrderRecord, ProductReview, RecentlyViewedEntry, RoleName } from './types/store';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { api } from './api/client';
 import { ProductCard } from './components/ProductCard';
@@ -38,8 +38,9 @@ import { NewLaunchSlider } from './components/NewLaunchSlider';
 import { RecentlyViewed } from './components/RecentlyViewed';
 import { MegaMenu } from './components/MegaMenu';
 import { ProductDetailPage } from './components/ProductDetailPage';
-import { type UserProfile } from './components/AccountModal';
 import { AdminDashboard } from './components/AdminDashboard';
+import { StoreManagerDashboard } from './components/StoreManagerDashboard';
+import { DeliveryPartnerDashboard } from './components/DeliveryPartnerDashboard';
 import { AIAssistantDrawer } from './components/AIAssistantDrawer';
 import { AccountPage } from './components/AccountPage';
 import { WishlistPage } from './components/WishlistPage';
@@ -106,13 +107,13 @@ export function App() {
   const [orders, setOrders] = useLocalStorage<OrderRecord[]>('7primee_orders', []);
   const [reviews, setReviews] = useLocalStorage<ProductReview[]>('7primee_reviews', []);
   const [recentIds, setRecentIds] = useLocalStorage<string[]>('7primee_recent', []);
-  const [user, setUser] = useLocalStorage<UserProfile | null>('7primee_user', null);
+  const [user, setUser] = useLocalStorage<AuthUser | null>('7primee_user', null);
   const [theme, setTheme] = useLocalStorage<'dark' | 'light'>('7primee_theme', 'dark');
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Hydrate catalog, reviews, and orders from backend API when available
+  // Hydrate catalog, reviews, session, and orders from backend API when available
   useEffect(() => {
     void api.getProducts().then((remote) => {
       if (remote && remote.length > 0) setCatalogProducts(remote);
@@ -120,8 +121,13 @@ export function App() {
     void api.getReviews().then((remote) => {
       if (remote && remote.length > 0) setReviews(remote);
     });
-    void api.getOrders().then((remote) => {
-      if (remote && remote.length > 0) setOrders(remote);
+    void api.getMe().then((me) => {
+      if (me) {
+        setUser(me);
+        void api.getOrders().then((remote) => {
+          if (remote) setOrders(remote);
+        });
+      }
     });
   }, []);
 
@@ -657,6 +663,33 @@ export function App() {
               >
                 FAQ
               </button>
+              {user?.role === 'SUPER_ADMIN' && (
+                <button
+                  type="button"
+                  className={`dual-sub-link ${location.pathname === '/admin' ? 'active' : ''}`}
+                  onClick={() => navigate('/admin')}
+                >
+                  Admin Console
+                </button>
+              )}
+              {(user?.role === 'STORE_MANAGER' || user?.role === 'SUPER_ADMIN') && (
+                <button
+                  type="button"
+                  className={`dual-sub-link ${location.pathname === '/manager' ? 'active' : ''}`}
+                  onClick={() => navigate('/manager')}
+                >
+                  Manager &amp; POS
+                </button>
+              )}
+              {user?.role === 'DELIVERY_PARTNER' && (
+                <button
+                  type="button"
+                  className={`dual-sub-link ${location.pathname === '/delivery' ? 'active' : ''}`}
+                  onClick={() => navigate('/delivery')}
+                >
+                  Delivery Portal
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -682,11 +715,20 @@ export function App() {
                 user={user}
                 orders={orders}
                 onBack={() => navigate('/')}
-                onLogin={async (profile) => {
-                  const remoteUser = await api.login(profile.name, profile.email);
-                  setUser(remoteUser ?? profile);
+                onAuthSuccess={(authedUser) => {
+                  setUser(authedUser);
+                  void api.getOrders().then((remote) => {
+                    if (remote) setOrders(remote);
+                  });
+                  if (authedUser.role === 'SUPER_ADMIN') navigate('/admin');
+                  else if (authedUser.role === 'STORE_MANAGER') navigate('/manager');
+                  else if (authedUser.role === 'DELIVERY_PARTNER') navigate('/delivery');
                 }}
-                onLogout={() => setUser(null)}
+                onLogout={() => {
+                  void api.logout();
+                  setUser(null);
+                  setOrders([]);
+                }}
                 onAddAddress={async (addr) => {
                   if (user?.email) {
                     const remoteUser = await api.addAddress(user.email, addr);
@@ -698,6 +740,16 @@ export function App() {
                   setUser((prev) =>
                     prev ? { ...prev, addresses: [...prev.addresses, addr] } : prev
                   );
+                }}
+                onOrderUpdated={(updatedOrder) =>
+                  setOrders((prev) =>
+                    prev.map((o) => (o.id === updatedOrder.id ? updatedOrder : o))
+                  )
+                }
+                onOpenRoleDashboard={(role: RoleName) => {
+                  if (role === 'SUPER_ADMIN') navigate('/admin');
+                  else if (role === 'STORE_MANAGER') navigate('/manager');
+                  else if (role === 'DELIVERY_PARTNER') navigate('/delivery');
                 }}
               />
             }
@@ -851,18 +903,89 @@ export function App() {
           <Route
             path="/admin"
             element={
-              <AdminDashboard
-                products={catalogProducts}
-                orders={orders}
-                reviews={reviews}
-                onAdvanceOrderStatus={handleAdvanceOrderStatus}
-                onProductCreated={(prod) => setCatalogProducts((prev) => [prod, ...prev])}
-                onProductUpdated={(prod) =>
-                  setCatalogProducts((prev) => prev.map((p) => (p.id === prod.id ? prod : p)))
-                }
-                onDeleteReview={handleDeleteReview}
-                onBack={() => navigate('/')}
-              />
+              user?.role === 'SUPER_ADMIN' ? (
+                <AdminDashboard
+                  user={user}
+                  products={catalogProducts}
+                  orders={orders}
+                  reviews={reviews}
+                  onAdvanceOrderStatus={handleAdvanceOrderStatus}
+                  onProductCreated={(prod) => setCatalogProducts((prev) => [prod, ...prev])}
+                  onProductUpdated={(prod) =>
+                    setCatalogProducts((prev) => prev.map((p) => (p.id === prod.id ? prod : p)))
+                  }
+                  onDeleteReview={handleDeleteReview}
+                  onBack={() => navigate('/')}
+                />
+              ) : (
+                <div className="container pdp-page">
+                  <div className="page-shell-card" style={{ padding: 32, textAlign: 'center', display: 'grid', gap: 12 }}>
+                    <h2 style={{ margin: 0 }}>Super Admin Access Required</h2>
+                    <p style={{ margin: 0, color: 'var(--ink-muted)' }}>
+                      Sign in with a SUPER_ADMIN account to access the Admin Console.
+                    </p>
+                    <button type="button" className="ref-cta-btn" style={{ margin: '0 auto' }} onClick={() => navigate('/account')}>
+                      Go to Sign In
+                    </button>
+                  </div>
+                </div>
+              )
+            }
+          />
+          <Route
+            path="/manager"
+            element={
+              user?.role === 'STORE_MANAGER' || user?.role === 'SUPER_ADMIN' ? (
+                <StoreManagerDashboard
+                  user={user}
+                  products={catalogProducts}
+                  orders={orders}
+                  onBack={() => navigate('/')}
+                  onAddProduct={(prod) => setCatalogProducts((prev) => [prod, ...prev])}
+                  onToggleStock={async (productId) => {
+                    const existing = catalogProducts.find((p) => p.id === productId);
+                    if (!existing) return;
+                    const updated = await api.updateProduct(productId, { inStock: !existing.inStock });
+                    setCatalogProducts((prev) =>
+                      prev.map((p) => (p.id === productId ? (updated ?? { ...p, inStock: !p.inStock }) : p))
+                    );
+                  }}
+                  onAdvanceOrderStatus={handleAdvanceOrderStatus}
+                  onOrderCreated={(order) => setOrders((prev) => [order, ...prev])}
+                />
+              ) : (
+                <div className="container pdp-page">
+                  <div className="page-shell-card" style={{ padding: 32, textAlign: 'center', display: 'grid', gap: 12 }}>
+                    <h2 style={{ margin: 0 }}>Store Manager Access Required</h2>
+                    <p style={{ margin: 0, color: 'var(--ink-muted)' }}>
+                      Sign in with a STORE_MANAGER or SUPER_ADMIN account to access Store Operations &amp; POS.
+                    </p>
+                    <button type="button" className="ref-cta-btn" style={{ margin: '0 auto' }} onClick={() => navigate('/account')}>
+                      Go to Sign In
+                    </button>
+                  </div>
+                </div>
+              )
+            }
+          />
+          <Route
+            path="/delivery"
+            element={
+              user?.role === 'DELIVERY_PARTNER' ? (
+                <DeliveryPartnerDashboard user={user} onBack={() => navigate('/')} />
+              ) : (
+                <div className="container pdp-page">
+                  <div className="page-shell-card" style={{ padding: 32, textAlign: 'center', display: 'grid', gap: 12 }}>
+                    <h2 style={{ margin: 0 }}>Delivery Partner Access Required</h2>
+                    <p style={{ margin: 0, color: 'var(--ink-muted)' }}>
+                      Sign in with a DELIVERY_PARTNER account to view assigned deliveries.
+                    </p>
+                    <button type="button" className="ref-cta-btn" style={{ margin: '0 auto' }} onClick={() => navigate('/account')}>
+                      Go to Sign In
+                    </button>
+                  </div>
+                </div>
+              )
             }
           />
           <Route

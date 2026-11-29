@@ -32,6 +32,8 @@ export const CartPage: React.FC<Props> = ({
   const [orderId, setOrderId] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
+  const [shippingAddress, setShippingAddress] = useState('');
+  const [fulfillmentType, setFulfillmentType] = useState<'delivery' | 'pickup'>('delivery');
   const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'Card' | 'COD'>('UPI');
 
   useEffect(() => {
@@ -46,7 +48,10 @@ export const CartPage: React.FC<Props> = ({
       ? Math.round(subtotal * 0.15)
       : 0;
   const discountedSubtotal = subtotal - discount;
-  const shipping = discountedSubtotal >= FREE_SHIPPING_INR || items.length === 0 ? 0 : SHIPPING_FEE_INR;
+  const shipping =
+    fulfillmentType === 'pickup' || discountedSubtotal >= FREE_SHIPPING_INR || items.length === 0
+      ? 0
+      : SHIPPING_FEE_INR;
   const total = discountedSubtotal + shipping;
   const remaining = Math.max(0, FREE_SHIPPING_INR - discountedSubtotal);
   const progressPct = Math.min(100, (discountedSubtotal / FREE_SHIPPING_INR) * 100);
@@ -75,6 +80,7 @@ export const CartPage: React.FC<Props> = ({
       customerName: customerName || 'Guest',
       customerEmail: customerEmail || 'you@example.com',
       paymentMethod,
+      fulfillmentType,
       promoCode: appliedCode ?? undefined,
       items: items.map((i) => ({
         productId: i.product.id,
@@ -96,6 +102,9 @@ export const CartPage: React.FC<Props> = ({
         }),
         customerName: customerName || 'Guest',
         customerEmail: customerEmail || 'you@example.com',
+        paymentMethod,
+        fulfillmentType,
+        orderChannel: 'online',
         total,
         status: paymentMethod === 'COD' ? 'Order Placed' : 'Payment Confirmed',
         items: items.map((i) => ({
@@ -192,14 +201,44 @@ export const CartPage: React.FC<Props> = ({
                     placeholder="you@example.com"
                   />
                 </label>
-                <label className="field-label">
-                  Shipping Address
-                  <input
-                    required
-                    className="dark-input"
-                    placeholder="420 Indiranagar 100ft Rd, Bengaluru 560038"
-                  />
-                </label>
+                <div className="field-label">
+                  Fulfillment Option
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button
+                      type="button"
+                      className={`mini-tab ${fulfillmentType === 'delivery' ? 'active' : ''}`}
+                      onClick={() => setFulfillmentType('delivery')}
+                    >
+                      Local Delivery
+                    </button>
+                    <button
+                      type="button"
+                      className={`mini-tab ${fulfillmentType === 'pickup' ? 'active' : ''}`}
+                      onClick={() => setFulfillmentType('pickup')}
+                    >
+                      Store Pickup (Free)
+                    </button>
+                  </div>
+                </div>
+                {fulfillmentType === 'delivery' ? (
+                  <label className="field-label">
+                    Shipping Address
+                    <input
+                      required
+                      className="dark-input"
+                      value={shippingAddress}
+                      onChange={(e) => setShippingAddress(e.target.value)}
+                      placeholder="420 Indiranagar 100ft Rd, Bengaluru 560038"
+                    />
+                  </label>
+                ) : (
+                  <div className="order-card" style={{ padding: 12, fontSize: 13 }}>
+                    <strong>Store Pickup Location</strong>
+                    <span style={{ color: 'var(--ink-muted)' }}>
+                      7 primee Flagship Store, Indiranagar 100ft Rd, Bengaluru — Ready in 2 hours
+                    </span>
+                  </div>
+                )}
                 <div className="field-label">
                   Payment Method
                   <div style={{ display: 'flex', gap: 8 }}>

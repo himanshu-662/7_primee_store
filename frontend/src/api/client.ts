@@ -1,25 +1,82 @@
 import type { Product } from '../data/products';
 import type {
   AuditLogRecord,
+  AuthUser,
   CouponRecord,
+  DeliveryAssignmentRecord,
   OrderRecord,
+  OrderStatus,
   ProductReview,
+  RoleName,
+  StoreSettingsRecord,
   SupportTicketRecord,
 } from '../types/store';
-import type { UserProfile } from '../components/AccountModal';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+const TOKEN_KEY = '7primee_auth_token';
+
+export function getAuthToken(): string {
+  try {
+    return localStorage.getItem(TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setAuthToken(token: string | null) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
   try {
+    const token = getAuthToken();
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(init?.headers as Record<string, string> | undefined),
+    };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
     const res = await fetch(`${API_BASE}${path}`, {
-      headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
       ...init,
+      headers,
     });
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {
     return null;
+  }
+}
+
+async function requestWithError<T>(
+  path: string,
+  init?: RequestInit
+): Promise<{ data: T | null; error: string | null }> {
+  try {
+    const token = getAuthToken();
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(init?.headers as Record<string, string> | undefined),
+    };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers,
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { data: null, error: String(body?.error || `Request failed (${res.status})`) };
+    }
+    return { data: body as T, error: null };
+  } catch {
+    return { data: null, error: 'Network error reaching backend API' };
   }
 }
 
@@ -78,18 +135,70 @@ export const api = {
     return request<{ deleted: boolean }>(`/reviews/${reviewId}`, { method: 'DELETE' });
   },
 
-  async login(name: string, email: string) {
-    const data = await request<{ user: UserProfile }>('/auth/login', {
+  async loginWithPassword(email: string, password: string) {
+    const result = await requestWithError<{ token: string; user: AuthUser }>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ name, email }),
+      body: JSON.stringify({ email, password }),
+    });
+    if (result.data?.token) {
+      setAuthToken(result.data.token);
+    }
+    return result;
+  },
+
+  async registerCustomer(name: string, email: string, password: string) {
+    const result = await requestWithError<{ token: string; user: AuthUser }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password }),
+    });
+    if (result.data?.token) {
+      setAuthToken(result.data.token);
+    }
+    return result;
+  },
+
+  async getMe() {
+    if (!getAuthToken()) return null;
+    const data = await request<{ user: AuthUser }>('/auth/me');
+    return data?.user ?? null;
+  },
+
+  async logout() {
+    await request('/auth/logout', { method: 'POST' });
+    setAuthToken(null);
+  },
+
+  async addAddress(email: string, address: string) {
+    const data = await request<{ user: AuthUser }>('/auth/addresses', {
+      method: 'POST',
+      body: JSON.stringify({ email, address }),
     });
     return data?.user ?? null;
   },
 
-  async addAddress(email: string, address: string) {
-    const data = await request<{ user: UserProfile }>('/auth/addresses', {
+  async getUsers(role?: RoleName) {
+    const qs = role ? `?role=${encodeURIComponent(role)}` : '';
+    const data = await request<{ users: AuthUser[] }>(`/users${qs}`);
+    return data?.users ?? null;
+  },
+
+  async createUser(payload: {
+    name: string;
+    email: string;
+    password: string;
+    role: RoleName;
+    storeLocation?: string;
+    phone?: string;
+  }) {
+    return requestWithError<{ user: AuthUser }>('/users', {
       method: 'POST',
-      body: JSON.stringify({ email, address }),
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async toggleUserActive(email: string) {
+    const data = await request<{ user: AuthUser }>(`/users/${encodeURIComponent(email)}/toggle`, {
+      method: 'PATCH',
     });
     return data?.user ?? null;
   },
@@ -104,6 +213,7 @@ export const api = {
     customerName: string;
     customerEmail: string;
     paymentMethod: 'UPI' | 'Card' | 'COD';
+    fulfillmentType?: 'delivery' | 'pickup';
     promoCode?: string;
     items: { productId: string; swatchName: string; device: string; qty: number }[];
   }) {
@@ -114,11 +224,64 @@ export const api = {
     return data?.order ?? null;
   },
 
-  async advanceOrderStatus(orderId: string) {
+  async createPosBill(payload: {
+    customerName: string;
+    customerEmail?: string;
+    paymentMethod: 'UPI' | 'Card' | 'Cash';
+    promoCode?: string;
+    items: { productId: string; swatchName: string; device: string; qty: number }[];
+  }) {
+    return requestWithError<{ order: OrderRecord }>('/pos/bills', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async advanceOrderStatus(orderId: string, status?: OrderStatus) {
     const data = await request<{ order: OrderRecord }>(`/orders/${orderId}/status`, {
       method: 'PATCH',
+      body: JSON.stringify(status ? { status } : {}),
     });
     return data?.order ?? null;
+  },
+
+  async cancelOrder(orderId: string) {
+    return requestWithError<{ order: OrderRecord }>(`/orders/${orderId}/cancel`, {
+      method: 'POST',
+    });
+  },
+
+  async requestReturn(orderId: string) {
+    return requestWithError<{ order: OrderRecord }>(`/orders/${orderId}/return`, {
+      method: 'POST',
+    });
+  },
+
+  async getDeliveries() {
+    const data = await request<{ deliveries: DeliveryAssignmentRecord[] }>('/deliveries');
+    return data?.deliveries ?? null;
+  },
+
+  async assignDelivery(payload: { orderId: string; partnerEmail: string; deliveryAddress?: string }) {
+    return requestWithError<{ delivery: DeliveryAssignmentRecord }>('/deliveries/assign', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updateDelivery(
+    id: string,
+    payload: {
+      status: 'Out for Delivery' | 'Delivered' | 'Failed';
+      codCollected?: boolean;
+      proofNote?: string;
+      failureReason?: string;
+    }
+  ) {
+    return requestWithError<{ delivery: DeliveryAssignmentRecord }>(`/deliveries/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
   },
 
   async getCoupons() {
@@ -155,6 +318,18 @@ export const api = {
   async getAuditLogs() {
     const data = await request<{ auditLogs: AuditLogRecord[] }>('/audit-logs');
     return data?.auditLogs ?? null;
+  },
+
+  async getSettings() {
+    const data = await request<{ settings: StoreSettingsRecord }>('/settings');
+    return data?.settings ?? null;
+  },
+
+  async updateSettings(payload: Partial<StoreSettingsRecord>) {
+    return requestWithError<{ settings: StoreSettingsRecord }>('/settings', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
   },
 
   async subscribeNewsletter(email: string) {

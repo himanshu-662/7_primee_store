@@ -13,15 +13,20 @@ import {
 import { CATEGORIES, type Product } from '../data/products';
 import type {
   AuditLogRecord,
+  AuthUser,
   CouponRecord,
+  DeliveryAssignmentRecord,
   OrderRecord,
   ProductReview,
+  RoleName,
+  StoreSettingsRecord,
   SupportTicketRecord,
 } from '../types/store';
 import { formatINR } from '../utils/currency';
 import { api } from '../api/client';
 
 interface Props {
+  user: AuthUser;
   products: Product[];
   orders: OrderRecord[];
   reviews: ProductReview[];
@@ -32,15 +37,8 @@ interface Props {
   onBack: () => void;
 }
 
-const ADMIN_ROLES = [
-  'Super Admin',
-  'Store Manager',
-  'Inventory Manager',
-  'Order Manager',
-  'Support Agent',
-];
-
 export const AdminDashboard: React.FC<Props> = ({
+  user,
   products,
   orders,
   reviews,
@@ -50,14 +48,30 @@ export const AdminDashboard: React.FC<Props> = ({
   onDeleteReview,
   onBack,
 }) => {
-  const [role, setRole] = useState('Super Admin');
-  const [tab, setTab] = useState<'overview' | 'products' | 'orders' | 'coupons' | 'support' | 'audit'>('overview');
+  const [tab, setTab] = useState<
+    'overview' | 'products' | 'orders' | 'users' | 'deliveries' | 'coupons' | 'support' | 'settings' | 'audit'
+  >('overview');
   const [coupons, setCoupons] = useState<CouponRecord[]>([
     { code: 'PRIME10', discountPct: 10, minSubtotal: 0, active: true, redemptions: 0 },
     { code: 'FESTIVE15', discountPct: 15, minSubtotal: 1999, active: true, redemptions: 0 },
   ]);
   const [tickets, setTickets] = useState<SupportTicketRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
+  const [users, setUsers] = useState<AuthUser[]>([]);
+  const [deliveries, setDeliveries] = useState<DeliveryAssignmentRecord[]>([]);
+  const [settings, setSettings] = useState<StoreSettingsRecord | null>(null);
+  const [adminMsg, setAdminMsg] = useState('');
+
+  // New User / Employee form
+  const [empName, setEmpName] = useState('');
+  const [empEmail, setEmpEmail] = useState('');
+  const [empPassword, setEmpPassword] = useState('');
+  const [empRole, setEmpRole] = useState<RoleName>('STORE_MANAGER');
+  const [empLocation, setEmpLocation] = useState('Bengaluru Flagship');
+
+  // Delivery assign form
+  const [assignOrderId, setAssignOrderId] = useState('');
+  const [assignPartnerEmail, setAssignPartnerEmail] = useState('');
 
   // New Product form
   const [newName, setNewName] = useState('');
@@ -75,6 +89,9 @@ export const AdminDashboard: React.FC<Props> = ({
     void api.getCoupons().then((res) => { if (res) setCoupons(res); });
     void api.getTickets().then((res) => { if (res) setTickets(res); });
     void api.getAuditLogs().then((res) => { if (res) setAuditLogs(res); });
+    void api.getUsers().then((res) => { if (res) setUsers(res); });
+    void api.getDeliveries().then((res) => { if (res) setDeliveries(res); });
+    void api.getSettings().then((res) => { if (res) setSettings(res); });
   }, []);
 
   const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
@@ -116,6 +133,62 @@ export const AdminDashboard: React.FC<Props> = ({
     setCouponCode('');
   };
 
+  const handleCreateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAdminMsg('');
+    const res = await api.createUser({
+      name: empName.trim(),
+      email: empEmail.trim(),
+      password: empPassword,
+      role: empRole,
+      storeLocation: empLocation.trim() || undefined,
+    });
+    if (res.error || !res.data?.user) {
+      setAdminMsg(res.error || 'Failed to create user');
+      return;
+    }
+    setUsers((prev) => [res.data!.user, ...prev]);
+    setEmpName('');
+    setEmpEmail('');
+    setEmpPassword('');
+    setAdminMsg(`Created ${res.data.user.role} account for ${res.data.user.email}`);
+    void api.getAuditLogs().then((logs) => { if (logs) setAuditLogs(logs); });
+  };
+
+  const handleToggleUser = async (email: string) => {
+    const updated = await api.toggleUserActive(email);
+    if (updated) {
+      setUsers((prev) => prev.map((u) => (u.email === updated.email ? updated : u)));
+      void api.getAuditLogs().then((logs) => { if (logs) setAuditLogs(logs); });
+    }
+  };
+
+  const handleAssignDelivery = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const orderId = assignOrderId || orders[0]?.id;
+    const partnerEmail =
+      assignPartnerEmail || users.find((u) => u.role === 'DELIVERY_PARTNER' && u.active)?.email;
+    if (!orderId || !partnerEmail) return;
+    const res = await api.assignDelivery({ orderId, partnerEmail });
+    if (res.error || !res.data?.delivery) {
+      setAdminMsg(res.error || 'Failed to assign delivery');
+      return;
+    }
+    setDeliveries((prev) => [res.data!.delivery, ...prev]);
+    setAdminMsg(`Assigned ${orderId} to ${res.data.delivery.partnerName}`);
+  };
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!settings) return;
+    const res = await api.updateSettings(settings);
+    if (res.data?.settings) {
+      setSettings(res.data.settings);
+      setAdminMsg('Global store settings saved.');
+      void api.getAuditLogs().then((logs) => { if (logs) setAuditLogs(logs); });
+    }
+  };
+
   return (
     <div className="container pdp-page">
       <div className="pdp-topbar">
@@ -126,26 +199,24 @@ export const AdminDashboard: React.FC<Props> = ({
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Shield size={15} color="#A78BFA" />
-          <select
-            className="dark-input"
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            aria-label="Admin role"
-          >
-            {ADMIN_ROLES.map((r) => (
-              <option key={r} value={r}>{r}</option>
-            ))}
-          </select>
+          <span className="status-pill ok">SUPER ADMIN · {user.name}</span>
         </div>
       </div>
 
       <div style={{ marginBottom: 20 }}>
-        <span className="kit-kicker">ADMIN CONSOLE · {role.toUpperCase()}</span>
-        <h1 style={{ margin: '4px 0 0', fontSize: 28 }}>Store Operations</h1>
+        <span className="kit-kicker">SUPER ADMIN CONSOLE · FULL RBAC AUTHORITY</span>
+        <h1 style={{ margin: '4px 0 0', fontSize: 28 }}>Store & Workforce Operations</h1>
+        {adminMsg && (
+          <div style={{ marginTop: 8, fontSize: 13, color: '#22C55E', fontWeight: 600 }}>
+            {adminMsg}
+          </div>
+        )}
       </div>
 
       <div className="page-tabs" style={{ borderRadius: 14, marginBottom: 20 }}>
-        {(['overview', 'products', 'orders', 'coupons', 'support', 'audit'] as const).map((t) => (
+        {(
+          ['overview', 'products', 'orders', 'users', 'deliveries', 'coupons', 'support', 'settings', 'audit'] as const
+        ).map((t) => (
           <button
             key={t}
             type="button"
@@ -412,6 +483,212 @@ export const AdminDashboard: React.FC<Props> = ({
             )}
           </div>
         </div>
+      )}
+
+      {tab === 'users' && (
+        <div style={{ display: 'grid', gap: 20 }}>
+          <form className="admin-panel-box" style={{ display: 'grid', gap: 10 }} onSubmit={handleCreateUser}>
+            <h3 style={{ margin: 0 }}>Create Staff / User Account</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10 }}>
+              <input
+                required
+                className="dark-input"
+                placeholder="Full name"
+                value={empName}
+                onChange={(e) => setEmpName(e.target.value)}
+              />
+              <input
+                required
+                type="email"
+                className="dark-input"
+                placeholder="Email"
+                value={empEmail}
+                onChange={(e) => setEmpEmail(e.target.value)}
+              />
+              <input
+                required
+                type="password"
+                className="dark-input"
+                placeholder="Password"
+                value={empPassword}
+                onChange={(e) => setEmpPassword(e.target.value)}
+              />
+              <select
+                className="dark-input"
+                value={empRole}
+                onChange={(e) => setEmpRole(e.target.value as RoleName)}
+              >
+                <option value="STORE_MANAGER">STORE_MANAGER</option>
+                <option value="DELIVERY_PARTNER">DELIVERY_PARTNER</option>
+                <option value="CUSTOMER">CUSTOMER</option>
+                <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+              </select>
+              <input
+                className="dark-input"
+                placeholder="Store location"
+                value={empLocation}
+                onChange={(e) => setEmpLocation(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="ref-cta-btn" style={{ width: 'fit-content' }}>
+              <Plus size={14} />
+              <span>Create Account</span>
+            </button>
+          </form>
+
+          <div className="admin-panel-box">
+            <h3>Users & Employees ({users.length})</h3>
+            <div className="admin-table-wrap">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.map((u) => (
+                    <tr key={u.email}>
+                      <td>{u.name}</td>
+                      <td>{u.email}</td>
+                      <td>{u.role}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className={`status-pill ${u.active ? 'ok' : 'warn'}`}
+                          disabled={u.email === user.email}
+                          onClick={() => handleToggleUser(u.email)}
+                        >
+                          {u.active ? 'Active' : 'Inactive'}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'deliveries' && (
+        <div style={{ display: 'grid', gap: 20 }}>
+          <form className="admin-panel-box" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }} onSubmit={handleAssignDelivery}>
+            <select
+              className="dark-input"
+              style={{ flex: 1, minWidth: 180 }}
+              value={assignOrderId || orders[0]?.id || ''}
+              onChange={(e) => setAssignOrderId(e.target.value)}
+            >
+              {orders.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.id} · {o.customerName} ({o.status})
+                </option>
+              ))}
+            </select>
+            <select
+              className="dark-input"
+              style={{ flex: 1, minWidth: 200 }}
+              value={
+                assignPartnerEmail ||
+                users.find((u) => u.role === 'DELIVERY_PARTNER' && u.active)?.email ||
+                ''
+              }
+              onChange={(e) => setAssignPartnerEmail(e.target.value)}
+            >
+              {users
+                .filter((u) => u.role === 'DELIVERY_PARTNER' && u.active)
+                .map((p) => (
+                  <option key={p.email} value={p.email}>
+                    {p.name} ({p.email})
+                  </option>
+                ))}
+            </select>
+            <button type="submit" className="ref-cta-btn">
+              Assign Delivery
+            </button>
+          </form>
+
+          <div className="admin-panel-box">
+            <h3>Delivery Assignments ({deliveries.length})</h3>
+            <div style={{ display: 'grid', gap: 8 }}>
+              {deliveries.map((d) => (
+                <div key={d.id} className="order-card">
+                  <div className="order-card-head">
+                    <div>
+                      <strong>{d.orderId} · {d.customerName}</strong>
+                      <span style={{ fontSize: 12, color: 'var(--ink-muted)', display: 'block' }}>
+                        Partner: {d.partnerName} ({d.partnerEmail}) · {d.deliveryAddress}
+                      </span>
+                    </div>
+                    <span className={`status-pill ${d.status === 'Failed' ? 'warn' : 'ok'}`}>
+                      {d.status}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'settings' && settings && (
+        <form className="admin-panel-box" style={{ display: 'grid', gap: 12 }} onSubmit={handleSaveSettings}>
+          <h3 style={{ margin: 0 }}>Global Store Settings</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+            <label className="field-label">
+              Store Name
+              <input
+                className="dark-input"
+                value={settings.storeName}
+                onChange={(e) => setSettings({ ...settings, storeName: e.target.value })}
+              />
+            </label>
+            <label className="field-label">
+              Support Email
+              <input
+                className="dark-input"
+                value={settings.supportEmail}
+                onChange={(e) => setSettings({ ...settings, supportEmail: e.target.value })}
+              />
+            </label>
+            <label className="field-label">
+              Free Shipping Threshold (₹)
+              <input
+                type="number"
+                className="dark-input"
+                value={settings.freeShippingThreshold}
+                onChange={(e) =>
+                  setSettings({ ...settings, freeShippingThreshold: Number(e.target.value) || 0 })
+                }
+              />
+            </label>
+            <label className="field-label">
+              Standard Shipping Fee (₹)
+              <input
+                type="number"
+                className="dark-input"
+                value={settings.shippingFee}
+                onChange={(e) =>
+                  setSettings({ ...settings, shippingFee: Number(e.target.value) || 0 })
+                }
+              />
+            </label>
+          </div>
+          <label className="field-label">
+            Flagship Pickup Address
+            <input
+              className="dark-input"
+              value={settings.pickupAddress}
+              onChange={(e) => setSettings({ ...settings, pickupAddress: e.target.value })}
+            />
+          </label>
+          <button type="submit" className="ref-cta-btn" style={{ width: 'fit-content' }}>
+            Save Settings
+          </button>
+        </form>
       )}
 
       {tab === 'audit' && (
