@@ -63,6 +63,7 @@ import { ContactPage } from './components/ContactPage';
 import { FaqPage } from './components/FaqPage';
 import { CategoryPage } from './components/CategoryPage';
 import { CollectionPage } from './components/CollectionPage';
+import { SearchPage } from './components/SearchPage';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating' | 'discount';
 
@@ -106,7 +107,9 @@ export function App() {
     const param = new URLSearchParams(window.location.search).get('device');
     return DEVICE_FILTERS.includes(param as DeviceFilter) ? (param as DeviceFilter) : 'All Devices';
   });
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => {
+    return new URLSearchParams(window.location.search).get('q') ?? '';
+  });
   const [brandFilter, setBrandFilter] = useState('All Brands');
   const [maxPrice, setMaxPrice] = useState<string>('All Prices');
   const [compatBrand, setCompatBrand] = useState('Apple');
@@ -470,8 +473,11 @@ export function App() {
             className="dual-search-bar"
             onSubmit={(e) => {
               e.preventDefault();
-              if (location.pathname !== '/') navigate('/');
-              document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+              const params = new URLSearchParams();
+              if (search.trim()) params.set('q', search.trim());
+              if (category !== 'All') params.set('category', category);
+              const qs = params.toString();
+              navigate(qs ? `/search?${qs}` : '/search');
             }}
           >
             <select
@@ -494,9 +500,6 @@ export function App() {
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
-                if (e.target.value.trim() && location.pathname !== '/') {
-                  navigate('/');
-                }
               }}
               aria-label="Search for mobile accessories"
             />
@@ -753,6 +756,25 @@ export function App() {
 
       <main id="top">
         <Routes>
+          <Route
+            path="/search"
+            element={
+              <SearchPage
+                query={search}
+                category={category}
+                products={catalogProducts}
+                wishlist={wishlist}
+                compareIds={compareIds}
+                onBack={() => navigate('/')}
+                onQueryChange={setSearch}
+                onCategoryChange={setCategory}
+                onToggleWishlist={handleToggleWishlist}
+                onToggleCompare={handleToggleCompare}
+                onOpenProduct={(p) => openQuickView(p)}
+                onAddToCart={(p, sw) => handleAddToCart(p, sw)}
+              />
+            }
+          />
           <Route
             path="/products/:id"
             element={<ProductRouteWrapper />}
