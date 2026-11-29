@@ -1068,6 +1068,7 @@ a {
 
 .ref-newsletter-form input {
   flex: 1;
+  min-width: 0;
   height: 42px;
   padding: 0 14px;
   border-radius: 999px;
@@ -1077,9 +1078,16 @@ a {
   font-size: 13px;
 }
 
+.ref-newsletter-form button {
+  flex-shrink: 0;
+}
+
 .ref-footer-bottom {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
   padding-top: 20px;
   font-size: 12px;
   color: var(--ink-muted);
@@ -4155,4 +4163,34 @@ a {
 
 :root[data-theme='light'] .search-sugg-footer {
   color: #dc2626;
+}
+
+
+/* Footer Light Theme & Mobile Bottom-Nav Clearance */
+:root[data-theme='light'] .ref-footer {
+  background: var(--surface);
+  border-top-color: var(--border);
+}
+
+:root[data-theme='light'] .ref-footer-links a:hover,
+:root[data-theme='light'] .footer-link-btn:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 768px) {
+  .ref-footer {
+    padding: 36px 0 calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .ref-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-bottom: 24px;
+  }
+
+  .ref-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 16px;
+  }
 }

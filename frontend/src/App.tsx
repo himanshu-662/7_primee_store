@@ -1501,7 +1501,7 @@ export function App() {
                   className="btn-glass"
                   style={{ height: 34, fontSize: 12, textDecoration: 'none' }}
                 >
-                  <MessageCircle size={14} color="#22C55E" />
+                  <MessageCircle size={14} color="#dc2626" />
                   <span>WhatsApp: +91 63058 54164</span>
                 </a>
               </div>
@@ -1555,9 +1555,20 @@ export function App() {
               <h4>Devices</h4>
               <div className="ref-footer-links">
                 {DEVICE_FILTERS.slice(1).map((d) => (
-                  <a key={d} href="#catalog" onClick={() => setDevice(d)}>
+                  <button
+                    key={d}
+                    type="button"
+                    className="footer-link-btn"
+                    onClick={() => {
+                      setDevice(d);
+                      if (location.pathname !== '/') navigate('/');
+                      window.setTimeout(() => {
+                        document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+                      }, 60);
+                    }}
+                  >
                     {d}
-                  </a>
+                  </button>
                 ))}
               </div>
             </div>
@@ -1607,9 +1618,20 @@ export function App() {
                 <button
                   type="button"
                   className="footer-link-btn"
-                  onClick={() => navigate('/admin')}
+                  onClick={() => {
+                    if (user?.role === 'SUPER_ADMIN') navigate('/admin');
+                    else if (user?.role === 'STORE_MANAGER') navigate('/manager');
+                    else if (user?.role === 'DELIVERY_PARTNER') navigate('/delivery');
+                    else navigate('/account');
+                  }}
                 >
-                  Admin Console
+                  {user?.role === 'SUPER_ADMIN'
+                    ? 'Admin Console'
+                    : user?.role === 'STORE_MANAGER'
+                    ? 'Store Manager & POS'
+                    : user?.role === 'DELIVERY_PARTNER'
+                    ? 'Delivery Portal'
+                    : 'Account & Role Portal'}
                 </button>
                 <span style={{ marginTop: 4 }}>support@7primee.store</span>
               </div>
