@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, CheckCircle2, Headphones, Mail, Send } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Headphones, Mail, MessageCircle, Send } from 'lucide-react';
 import { api } from '../api/client';
 import type { SupportTicketRecord } from '../types/store';
 
@@ -62,6 +62,40 @@ export const ContactPage: React.FC<Props> = ({ onBack }) => {
                 </span>
               </div>
             </div>
+            <a
+              href="https://wa.me/916305854164"
+              target="_blank"
+              rel="noreferrer"
+              className="order-card"
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, textDecoration: 'none', color: 'inherit' }}
+            >
+              <MessageCircle size={18} color="#22C55E" />
+              <div>
+                <strong style={{ fontSize: 14 }}>WhatsApp Support</strong>
+                <span style={{ display: 'block', fontSize: 12, color: 'var(--ink-muted)' }}>
+                  +91 63058 54164
+                </span>
+              </div>
+            </a>
+            <a
+              href="https://www.instagram.com/7primeemobilestore/"
+              target="_blank"
+              rel="noreferrer"
+              className="order-card"
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, textDecoration: 'none', color: 'inherit' }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+              </svg>
+              <div>
+                <strong style={{ fontSize: 14 }}>Instagram</strong>
+                <span style={{ display: 'block', fontSize: 12, color: 'var(--ink-muted)' }}>
+                  @7primeemobilestore
+                </span>
+              </div>
+            </a>
             <div className="order-card" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Headphones size={18} color="#22C55E" />
               <div>

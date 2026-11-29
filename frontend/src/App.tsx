@@ -15,6 +15,7 @@ import {
   Home,
   LayoutDashboard,
   MapPin,
+  MessageCircle,
   Moon,
   Search,
   ShoppingCart,
@@ -1469,12 +1470,41 @@ export function App() {
           <div className="ref-footer-grid" id="about">
             <div>
               <div className="brand" style={{ marginBottom: 10 }}>
-                <span className="brand-mark">7p</span>
-                <span>7 primee</span>
+                <span className="brand-mark">7P</span>
+                <span className="brand-wordmark">
+                  7 <strong>primee</strong>
+                  <span className="brand-tld">.store</span>
+                </span>
               </div>
               <p style={{ margin: 0, fontSize: 14, color: 'var(--ink-muted)', maxWidth: 340 }}>
                 Small-batch mobile accessories: aramid cases, GaN bricks, and cables built for daily carry.
               </p>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
+                <a
+                  href="https://www.instagram.com/7primeemobilestore/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-glass"
+                  style={{ height: 34, fontSize: 12, textDecoration: 'none' }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                  </svg>
+                  <span>@7primeemobilestore</span>
+                </a>
+                <a
+                  href="https://wa.me/916305854164"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-glass"
+                  style={{ height: 34, fontSize: 12, textDecoration: 'none' }}
+                >
+                  <MessageCircle size={14} color="#22C55E" />
+                  <span>WhatsApp: +91 63058 54164</span>
+                </a>
+              </div>
               {subscribed ? (
                 <p style={{ marginTop: 14, fontSize: 13, fontWeight: 600, color: '#22C55E' }}>
                   You are on the list. Watch your inbox for restock alerts.
