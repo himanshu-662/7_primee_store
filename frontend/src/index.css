@@ -1243,14 +1243,14 @@ a {
 
 .shipping-bar {
   padding: 12px 24px;
-  background: #0d0d14;
+  background: var(--surface-elevated);
   border-bottom: 1px solid var(--border);
   font-size: 13px;
 }
 
 .progress-track {
   height: 6px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--border-strong);
   border-radius: 999px;
   overflow: hidden;
   margin-top: 8px;
@@ -1316,7 +1316,7 @@ a {
 .drawer-footer {
   padding: 18px 24px 24px;
   border-top: 1px solid var(--border);
-  background: #0d0d14;
+  background: var(--surface-elevated);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2165,17 +2165,18 @@ a {
 
 /* Light Theme Override (Default stays Dark) */
 :root[data-theme='light'] {
-  --bg: #f6f5fb;
+  color-scheme: light;
+  --bg: #f7f7f9;
   --surface: #ffffff;
-  --surface-elevated: #f1effa;
-  --ink: #14141c;
-  --ink-muted: #5b5b6b;
-  --border: rgba(20, 20, 28, 0.1);
-  --border-strong: rgba(20, 20, 28, 0.2);
+  --surface-elevated: #f1f1f4;
+  --ink: #141418;
+  --ink-muted: #52525b;
+  --border: rgba(20, 20, 24, 0.1);
+  --border-strong: rgba(20, 20, 24, 0.2);
 }
 
 :root[data-theme='light'] .ref-header {
-  background: rgba(246, 245, 251, 0.9);
+  background: rgba(255, 255, 255, 0.94);
 }
 
 :root[data-theme='light'] .ref-cat-tile,
@@ -2183,11 +2184,34 @@ a {
 :root[data-theme='light'] .kit-summary-box,
 :root[data-theme='light'] .order-card,
 :root[data-theme='light'] .modal-review-item {
-  background: #f4f2fc;
+  background: var(--surface-elevated);
 }
 
 :root[data-theme='light'] .ref-footer {
-  background: #f8eded;
+  background: var(--surface);
+}
+
+:root[data-theme='light'] .dual-nav-sub {
+  background: var(--surface-elevated);
+}
+
+:root[data-theme='light'] .legal-tabs,
+:root[data-theme='light'] .cmd-chips-bar,
+:root[data-theme='light'] .compare-table-head {
+  background: var(--surface-elevated);
+}
+
+:root[data-theme='light'] .legal-section h3,
+:root[data-theme='light'] .modal-head h2,
+:root[data-theme='light'] .pdp-title,
+:root[data-theme='light'] .kit-summary-box h3,
+:root[data-theme='light'] .compare-product-head strong {
+  color: var(--ink);
+}
+
+select option {
+  background: var(--surface);
+  color: var(--ink);
 }
 
 /* MegaMenu */
@@ -2287,7 +2311,7 @@ a {
   border-bottom: 1px solid var(--border);
   display: grid;
   gap: 8px;
-  background: #0e0e15;
+  background: var(--surface-elevated);
 }
 
 .cmd-chip-group {
