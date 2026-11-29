@@ -1,12 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>7 primee.in</title><g transform="translate(-17.66 -17.66) scale(1.138)">
-  
-  <!-- Thicker ring and bolder 7 for 16px-32px favicon legibility -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>7 primee.in</title>
   <path
-    fill="#000000"
+    fill="#dc2626"
     d="M 128 20 A 108 108 0 1 0 236 128 H 192 A 64 64 0 1 1 128 64 V 20 Z"
   />
   <path
-    fill="#000000"
+    fill="#dc2626"
     d="M 98 70 H 218 L 154 176 H 108 L 156 104 H 98 V 70 Z"
   />
-</g></svg>
+</svg>

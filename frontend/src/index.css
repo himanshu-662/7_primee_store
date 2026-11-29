@@ -110,15 +110,11 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #dc2626 0%, #dc2626 100%);
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  color: #dc2626;
+  flex-shrink: 0;
 }
 
 .brand-wordmark {
@@ -3675,10 +3671,8 @@ a {
   }
 
   .brand-mark {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    font-size: 12px;
+    width: 24px;
+    height: 24px;
   }
 
   .brand-wordmark {
