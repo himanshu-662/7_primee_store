@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>7 primee.in</title><g transform="translate(-4.35 -4.35) scale(1.034)">
+  
+  <!-- Open Qi2 magnetic ring with crisp 90-degree quadrant opening -->
+  <path
+    fill="#000000"
+    d="M 128 24 A 104 104 0 1 0 232 128 H 196 A 68 68 0 1 1 128 60 V 24 Z"
+  />
+  <!-- Cantilevered 7 with clean air gap inside the ring -->
+  <path
+    fill="#000000"
+    d="M 102 74 H 214 L 156 174 H 116 L 158 102 H 102 V 74 Z"
+  />
+</g></svg>

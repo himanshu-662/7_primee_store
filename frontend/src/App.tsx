@@ -481,7 +481,12 @@ export function App() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             >
-              <span className="brand-mark">7P</span>
+              <span className="brand-mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                  <path d="M 128 24 A 104 104 0 1 0 232 128 H 196 A 68 68 0 1 1 128 60 V 24 Z" />
+                  <path d="M 102 74 H 214 L 156 174 H 116 L 158 102 H 102 V 74 Z" />
+                </svg>
+              </span>
               <span className="brand-wordmark">
                 7&nbsp;<strong>primee</strong>
                 <span className="brand-tld">.in</span>
@@ -1470,7 +1475,12 @@ export function App() {
           <div className="ref-footer-grid" id="about">
             <div>
               <div className="brand" style={{ marginBottom: 10 }}>
-                <span className="brand-mark">7P</span>
+                <span className="brand-mark" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor">
+                    <path d="M 128 24 A 104 104 0 1 0 232 128 H 196 A 68 68 0 1 1 128 60 V 24 Z" />
+                    <path d="M 102 74 H 214 L 156 174 H 116 L 158 102 H 102 V 74 Z" />
+                  </svg>
+                </span>
                 <span className="brand-wordmark">
                   7&nbsp;<strong>primee</strong>
                   <span className="brand-tld">.in</span>
