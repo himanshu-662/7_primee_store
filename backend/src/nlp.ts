@@ -1,5 +1,5 @@
-import type { ProductRecord } from './seed.js';
 
+import type { ProductRecord } from './seed.js';
 const STOP_WORDS = new Set([
   'the', 'and', 'for', 'with', 'that', 'this', 'from', 'your', 'into', 'are',
   'was', 'were', 'has', 'have', 'had', 'not', 'but', 'all', 'any', 'can',

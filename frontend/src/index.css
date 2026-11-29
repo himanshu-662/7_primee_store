@@ -57,7 +57,7 @@ a {
 /* Announcement Bar */
 .ref-announcement {
   position: relative;
-  background: linear-gradient(90deg, #4c1d95 0%, #dc2626 50%, #4c1d95 100%);
+  background: #dc2626;
   color: #ffffff;
   font-size: 12px;
   font-weight: 500;
@@ -310,8 +310,8 @@ a {
   position: relative;
   margin-top: 18px;
   border-radius: 24px;
-  border: 1px solid var(--border);
-  background: linear-gradient(125deg, #100e1c 0%, #1d1338 52%, #0c0c14 100%);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  background: linear-gradient(125deg, #0b0b0f 0%, rgba(220, 38, 38, 0.22) 52%, #0b0b0f 100%);
   padding: 44px 48px 34px;
   display: grid;
   grid-template-columns: 1fr 1.05fr;
@@ -642,7 +642,7 @@ a {
 .ref-promo-card {
   height: 348px;
   border-radius: 16px;
-  background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+  background: linear-gradient(180deg, rgba(220, 38, 38, 0.16) 0%, rgba(220, 38, 38, 0.08) 100%), #ffffff;
   color: #141418;
   padding: 16px 18px 12px;
   display: flex;
