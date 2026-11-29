@@ -11,7 +11,6 @@ import {
   Share2,
   ShieldCheck,
   ShoppingCart,
-  Sparkles,
   Star,
   ThumbsUp,
   Truck,
@@ -572,7 +571,7 @@ export const ProductDetailPage: React.FC<Props> = ({
               Customer Reviews ({productReviews.length})
             </h2>
             <span style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
-              {avgRating} out of 5 · Verified buyer feedback stored in database
+              {avgRating} out of 5 · Verified buyer feedback
             </span>
           </div>
 
@@ -672,39 +671,31 @@ export const ProductDetailPage: React.FC<Props> = ({
         </div>
       </section>
 
-      {/* 5. NLP Product Recommendation System */}
+      {/* Recommended Products */}
       {recommendations.length > 0 && (
         <section style={{ marginTop: 48 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
             <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: '#A78BFA', letterSpacing: '0.05em' }}>
-                <Sparkles size={13} />
-                <span>NLP RECOMMENDATION ENGINE · TF-IDF COSINE SIMILARITY</span>
-              </div>
-              <h2 style={{ margin: '4px 0 0', fontSize: 22 }}>Recommended for You</h2>
+              <h2 style={{ margin: 0, fontSize: 22 }}>Recommended for You</h2>
+              <span style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
+                Pairs well with {product.name}
+              </span>
             </div>
           </div>
 
           <div className="ref-deals-grid">
             {recommendations.map((rec, idx) => (
-              <div key={rec.product.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div className="nlp-match-pill">
-                  <span>{rec.matchPct}% NLP Match</span>
-                  {rec.matchedTerms.length > 0 && (
-                    <span className="nlp-terms">· {rec.matchedTerms.join(', ')}</span>
-                  )}
-                </div>
-                <ProductCard
-                  product={rec.product}
-                  index={idx}
-                  isWishlisted={wishlist.includes(rec.product.id)}
-                  isCompared={compareIds.includes(rec.product.id)}
-                  onToggleWishlist={onToggleWishlist}
-                  onToggleCompare={onToggleCompare}
-                  onQuickView={onOpenProduct}
-                  onAddToCart={(p, sw) => onAddToCart(p, sw, p.devices[0], 1)}
-                />
-              </div>
+              <ProductCard
+                key={rec.product.id}
+                product={rec.product}
+                index={idx}
+                isWishlisted={wishlist.includes(rec.product.id)}
+                isCompared={compareIds.includes(rec.product.id)}
+                onToggleWishlist={onToggleWishlist}
+                onToggleCompare={onToggleCompare}
+                onQuickView={onOpenProduct}
+                onAddToCart={(p, sw) => onAddToCart(p, sw, p.devices[0], 1)}
+              />
             ))}
           </div>
         </section>
