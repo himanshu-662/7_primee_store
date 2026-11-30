@@ -28,8 +28,7 @@ export function resolveMediaUrl(url?: string): string {
     if (import.meta.env.DEV) {
       return url;
     }
-    const host = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
-    return `http://${host}:4000${url}`;
+    return `${import.meta.env.BASE_URL}${url.replace(/^\//, '')}`;
   }
   return `${import.meta.env.BASE_URL}${url.replace(/^\//, '')}`;
 }

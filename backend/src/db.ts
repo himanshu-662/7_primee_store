@@ -708,7 +708,13 @@ export const store = {
           const ext = match[1] === 'jpeg' ? 'jpg' : match[1].replace(/[^a-z0-9]/gi, '').slice(0, 5) || 'png';
           fileName = `${productId}-${idx + 1}-${Date.now()}.${ext}`;
           const filePath = path.join(UPLOAD_DIR, fileName);
-          fs.writeFileSync(filePath, Buffer.from(match[2], 'base64'));
+          const buf = Buffer.from(match[2], 'base64');
+          fs.writeFileSync(filePath, buf);
+          const publicUploadDir = path.resolve(process.cwd(), '..', 'frontend', 'public', 'uploads', 'products');
+          if (fs.existsSync(path.resolve(process.cwd(), '..', 'frontend', 'public'))) {
+            fs.mkdirSync(publicUploadDir, { recursive: true });
+            fs.writeFileSync(path.join(publicUploadDir, fileName), buf);
+          }
           finalUrl = `/uploads/products/${fileName}`;
         }
       }
