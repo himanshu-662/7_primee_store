@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bot, Send, ShoppingCart, Sparkles, X } from 'lucide-react';
 import { PRODUCTS, type Product, type Swatch } from '../data/products';
@@ -71,6 +71,8 @@ function buildCatalogReply(query: string): { text: string; products: Product[] }
 export const AIAssistantDrawer: React.FC<Props> = ({ onQuickView, onAddToCart }) => {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
+  const boundsRef = useRef<HTMLDivElement>(null);
+  const didDragRef = useRef(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
@@ -93,15 +95,33 @@ export const AIAssistantDrawer: React.FC<Props> = ({ onQuickView, onAddToCart })
 
   return (
     <>
-      <button
-        type="button"
-        className="ai-fab"
-        onClick={() => setOpen(true)}
-        aria-label="Open 7 primee shopping assistant"
-      >
-        <Sparkles size={16} />
-        <span>Ask 7p AI</span>
-      </button>
+      <div ref={boundsRef} className="ai-fab-bounds" aria-hidden="false">
+        <motion.button
+          type="button"
+          className="ai-fab"
+          drag
+          dragConstraints={boundsRef}
+          dragElastic={0.05}
+          dragMomentum={false}
+          whileDrag={{ scale: 1.05, cursor: 'grabbing' }}
+          onDragStart={() => {
+            didDragRef.current = true;
+          }}
+          onDragEnd={() => {
+            window.setTimeout(() => {
+              didDragRef.current = false;
+            }, 80);
+          }}
+          onClick={() => {
+            if (!didDragRef.current) setOpen(true);
+          }}
+          aria-label="Open 7 primee shopping assistant (drag to move)"
+          title="Drag to move · Click to ask 7p AI"
+        >
+          <Sparkles size={16} />
+          <span>Ask 7p AI</span>
+        </motion.button>
+      </div>
 
       <AnimatePresence>
         {open && (
