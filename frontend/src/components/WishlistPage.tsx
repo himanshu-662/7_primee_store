@@ -61,6 +61,7 @@ export const WishlistPage: React.FC<Props> = ({
                   <ProductIllustration
                     type={product.visualType}
                     accentHex={product.swatches[0].hex}
+                    imageUrl={product.images?.[0]?.url}
                   />
                 </div>
                 <button

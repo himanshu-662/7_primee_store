@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Edit3, ImagePlus, Plus, Trash2, Upload, X } from 'lucide-react';
 import { CATEGORIES, type Product, type ProductImageSlide } from '../data/products';
-import { api } from '../api/client';
+import { api, resolveMediaUrl } from '../api/client';
 import { formatINR } from '../utils/currency';
 
 interface UploadedImageDraft {
@@ -366,7 +366,7 @@ export const ProductCrudManager: React.FC<Props> = ({
                 <tr key={p.id}>
                   <td>
                     <img
-                      src={p.images?.[0]?.url || '/images/case-aramid.jpg'}
+                      src={resolveMediaUrl(p.images?.[0]?.url)}
                       alt={p.name}
                       style={{ width: 40, height: 40, borderRadius: 8, objectFit: 'cover', display: 'block' }}
                     />

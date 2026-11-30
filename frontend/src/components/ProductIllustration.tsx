@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Product } from '../data/products';
+import { resolveMediaUrl } from '../api/client';
 
 interface Props {
   type: Product['visualType'];
@@ -68,9 +69,7 @@ export const ProductIllustration: React.FC<Props> = ({
   const { src, alt } = IMAGE_MAP[type];
   const dim = size === 'sm' ? 56 : size === 'lg' ? 210 : 152;
   const resolvedSrc = imageUrl
-    ? imageUrl.startsWith('http') || imageUrl.startsWith('data:') || imageUrl.startsWith('/uploads')
-      ? imageUrl
-      : `${import.meta.env.BASE_URL}${imageUrl.replace(/^\//, '')}`
+    ? resolveMediaUrl(imageUrl)
     : `${import.meta.env.BASE_URL}${src.replace(/^\//, '')}`;
 
   return (

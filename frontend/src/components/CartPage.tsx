@@ -289,6 +289,7 @@ export const CartPage: React.FC<Props> = ({
                         type={item.product.visualType}
                         accentHex={item.swatch.hex}
                         size="sm"
+                        imageUrl={item.product.images?.[0]?.url}
                       />
                     </div>
                     <div>

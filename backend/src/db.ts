@@ -640,7 +640,10 @@ function mapDelivery(row: Record<string, unknown>): DeliveryAssignmentRecord {
 
 export const store = {
   listProducts(): ProductRecord[] {
-    return db.prepare('SELECT * FROM products').all().map(mapProduct);
+    return db
+      .prepare('SELECT * FROM products ORDER BY CASE WHEN rowid > 12 THEN 0 ELSE 1 END, rowid DESC')
+      .all()
+      .map(mapProduct);
   },
 
   getProductById(id: string): ProductRecord | undefined {

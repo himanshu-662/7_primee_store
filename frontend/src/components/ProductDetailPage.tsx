@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { PRODUCTS, type Product, type ProductImageSlide, type Swatch } from '../data/products';
 import type { NlpRecommendation, ProductReview } from '../types/store';
-import { api } from '../api/client';
+import { api, resolveMediaUrl } from '../api/client';
 import { formatINR, FREE_SHIPPING_INR } from '../utils/currency';
 import { ProductCard } from './ProductCard';
 
@@ -284,7 +284,7 @@ export const ProductDetailPage: React.FC<Props> = ({
             title={zoomed ? 'Click to reset zoom' : 'Click to zoom'}
           >
             <img
-              src={activeSlide.url}
+              src={resolveMediaUrl(activeSlide.url)}
               alt={`${product.name} — ${activeSlide.label} (${swatch.name})`}
               className="pdp-carousel-img"
               style={{ transform: viewTransform }}
@@ -369,7 +369,7 @@ export const ProductDetailPage: React.FC<Props> = ({
                 onClick={() => setSlideIdx(idx)}
               >
                 <div className="pdp-thumb-img-wrap">
-                  <img src={s.url} alt={s.label} />
+                  <img src={resolveMediaUrl(s.url)} alt={s.label} />
                 </div>
                 <span>{s.label.split(' ')[0]}</span>
               </button>

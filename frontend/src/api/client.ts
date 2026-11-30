@@ -18,6 +18,22 @@ const API_BASE =
   (import.meta.env.DEV ? '/api' : 'http://localhost:4000/api');
 const TOKEN_KEY = '7primee_auth_token';
 
+export function resolveMediaUrl(url?: string): string {
+  if (!url) return `${import.meta.env.BASE_URL}images/case-aramid.jpg`;
+  if (url.startsWith('http') || url.startsWith('data:')) return url;
+  if (url.startsWith('/uploads/')) {
+    if (import.meta.env.VITE_API_URL) {
+      return `${import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '')}${url}`;
+    }
+    if (import.meta.env.DEV) {
+      return url;
+    }
+    const host = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
+    return `http://${host}:4000${url}`;
+  }
+  return `${import.meta.env.BASE_URL}${url.replace(/^\//, '')}`;
+}
+
 const OFFLINE_DEMO_USERS: Record<string, { password: string; user: AuthUser }> = {
   'customer@7primee.store': {
     password: 'Customer@123',
